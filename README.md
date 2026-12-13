@@ -3,8 +3,6 @@
 ProjectState is a small, repo-based workflow for keeping coding agents aligned
 with a real product outcome.
 
-[Open Engineering Workshop](https://lennertvhoy.github.io/) · [Field Guide: ProjectState v6](https://lennertvhoy.github.io/Lenny_Guides/workflows/projectstate/)
-
 Current template version: `projectstate-template-v6`
 
 The default is deliberately narrow: one human-owned project definition, one
