@@ -19,10 +19,12 @@ Instance action: mechanical. `projectstate_update.py` writes the gate (its relea
 - **An owner decision recorded by hand is one the gate accepts** (managed block). The contract told agents to
   record the decision in the slice summary only; the gate also requires `validation.human_acceptance` and, for an
   acceptance, `current_slice.status`. The block now names both and says to run the gate afterwards.
-- **A request for new work is not a decision** (managed block). A slice whose journey was typed by hand stays in
-  place until the owner accepts, rejects or waives it, and new work waits with it: no new slice, no files for the
-  new work, the question to the owner as the answer. "Decide yourself" or "nobody will answer" change nothing, and
-  only words that name the slice hand its decision to a delegate.
+- **Hand-recorded slices stay open without blocking new work** (managed block). A slice whose journey was recorded by
+  hand keeps its owner decision open and its records intact and is reported alongside progress, without adding an
+  unasked stop-and-ask gate when the owner requests new work or delegates the decision.
+- **Hygiene scanner, non-blocking `verified_at_commit` freshness warnings, fleet worktree checks, and UI/a11y contract**:
+  adds `scripts/projectstate_hygiene.py`, `scripts/ui_a11y_contract.cjs`, fleet worktree inspection in
+  `scripts/projectstate_fleet.py`, and non-blocking commit-staleness warnings in `scripts/projectstate_gate.py`.
 - **A decision is appended** (managed block): recording it leaves every earlier line of the summary as it was.
 - **New projects' README names the journey tool** (`init_template.py`): the start steps say to record the journey
   with `projectstate_verify.py --run` instead of writing the result into the summary.

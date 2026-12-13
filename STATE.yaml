@@ -28,4 +28,4 @@ delivery_boundary:
   simplification_review: null
 blockers: []
 risks: []
-next_action: "Owner: decide proof-by-run-001 (one line in evidence/proof-by-run-001/decision-brief.md); say 'release 6.5.1' if the contract fix on branch burn/projectstate-template-20261112 should ship, after which any agent follows evidence/worker-conformance-001/release-6.5.1-runbook.md; accept, reject or waive worker-conformance-001. From 2026-11-16 a worker measures DeepSeek with python3 -B evals/worker/conformance.py --agent opencode:opencode-go/deepseek-v4.1-flash --repeats 3, on main and in the draft worktree <worktree-dir>."
+next_action: "proof-by-run-001 was accepted on 2026-11-26; main now includes the no-gates contract update, hygiene scanner, non-blocking verified_at_commit warnings, fleet worktree checks, and UI/a11y contract. Owner: accept, reject, or waive worker-conformance-001."

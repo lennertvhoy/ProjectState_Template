@@ -12,12 +12,12 @@ journey tool and the gate's exit codes do not change.
 The contract now says what the gate already checked: an owner decision recorded
 on the current slice also sets `validation.human_acceptance` (and, for an
 acceptance, `current_slice.status: accepted`), and the agent runs the gate
-afterwards. It also says that a request for new work is not a decision on a
-slice that waits, that new work waits with that slice even when the agent was
-told to decide alone, and that a decision is appended to the summary. Measured
-on `evals/worker/conformance.py`: without the first sentence, a model that
-followed the contract to the letter left records the gate calls invalid in 3 of
-3 runs.
+afterwards. It also clarifies that a decision is appended to the summary without
+altering earlier lines, and that a hand-recorded slice keeps its owner decision
+open and its records intact without blocking requested new work or explicit
+delegation. Measured on `evals/worker/conformance.py`: without the first
+sentence, a model that followed the contract to the letter left records the gate
+calls invalid in 3 of 3 runs.
 
 ## Release 6.5.0: proof by run
 
