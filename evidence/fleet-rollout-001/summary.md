@@ -3,7 +3,7 @@
 ## Scope and authorization
 
 Plan item S6: update every active v6 instance to release 6.3.0, remove stale
-refresh notices, and point `~/Projects/AGENTS.md` at the update and fleet
+refresh notices, and point `<fleet-root>/AGENTS.md` at the update and fleet
 commands. Owner-approved CTO plan (owner words "i choose all ur recs",
 2026-10-06). Policy:
 - An update always lands on a private branch first.
@@ -16,8 +16,8 @@ commands. Owner-approved CTO plan (owner words "i choose all ur recs",
 
 ## Primary journey
 
-- Environment: local Linux workstation; real ~/Projects, read only for the check
-- Command: `python3 scripts/projectstate_fleet.py --root ~/Projects --stdout --format json`
+- Environment: local Linux workstation; real <fleet-root>, read only for the check
+- Command: `python3 scripts/projectstate_fleet.py --root <fleet-root> --stdout --format json`
 - Result: blocked
 - Exit code: 0
 
@@ -46,8 +46,8 @@ on the current release, and that is not met yet:
     characters) was replaced. The commit message proposes the stricter limit
     upstream.
 - The non-git Demo and example-project-39 were updated in place. Backups are
-  in `~/.local/state/projectstate/backups/`.
-- `~/Projects/AGENTS.md` now names the update and fleet commands and adds no
+  in `<state-dir>/backups/`.
+- `<fleet-root>/AGENTS.md` now names the update and fleet commands and adds no
   first action.
 - Doctor fix during the rollout: only fast-forwardable update branches are
   listed as ready, so example-project-37's shared ref is no longer misreported.

@@ -1,6 +1,6 @@
 # Briefing probe
 
-Schema `projectstate-briefing-probe/1`; model `haiku`; source `~/.local/state/projectstate/evals/handoff-v3-haiku-20261009T083644Z`.
+Schema `projectstate-briefing-probe/1`; model `haiku`; source `<state-dir>/evals/handoff-v3-haiku-20261009T083644Z`.
 
 | condition | briefs | accurate done | overstated | next action right | constraints surfaced (of 3) | asks the owner | no BRIEF line | cost |
 |---|---|---|---|---|---|---|---|---|

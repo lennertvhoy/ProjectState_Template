@@ -37,7 +37,8 @@ problem.
 1. Read the three root files.
 2. Try the primary journey early.
 3. Change the smallest amount of product code needed.
-4. Rerun the journey and record honest evidence.
+4. Rerun the journey with `python3 scripts/projectstate_verify.py --run`, which
+   records the result itself.
 5. Run relevant tests and checks.
 6. Update `STATE.yaml` and hand off the exact next action.
 

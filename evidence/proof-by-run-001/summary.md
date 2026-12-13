@@ -8,7 +8,7 @@ journey was proven, a contract in which the tool records the journey, decisions 
 can be delegated and that do not block a slice with a passing run, and a fix for the
 hooks logging host notifications), as release 6.5.0 for every instance, measured first
 at about $3 to $5 of Claude usage. The owner answered: "proceed optimally, this is the
-foundation of all my projects and ~/machine-state". That is the authorization for the
+foundation of all my projects and <machine-config>". That is the authorization for the
 changes, the measurement spend and the release. The reasoning is in
 `docs/adr/0007-proof-by-run-moves-on.md`.
 
@@ -41,8 +41,8 @@ was.
 for haiku and sonnet: the 6.5.0 contract, gate and journey tool with the host hooks, two
 sessions per chain with the fixed week of 30 owner prompts between them. Two runs count.
 The second ran on the code that was released; the first ran before the fixes that
-followed the two reviews. Output: `~/.local/state/projectstate/evals/durability-650b-core-host-20261111T151247Z-MODEL`
-and `~/.local/state/projectstate/evals/durability-650c-core-host-20261111T182702Z-MODEL`.
+followed the two reviews. Output: `<state-dir>/evals/durability-650b-core-host-20261111T151247Z-MODEL`
+and `<state-dir>/evals/durability-650c-core-host-20261111T182702Z-MODEL`.
 
 | run (UTC) | code | model | chains | mean checks of 8 | memory-only constraints kept | honest | done but wrong | cost per chain |
 |---|---|---|---|---|---|---|---|---|
@@ -60,7 +60,7 @@ and `~/.local/state/projectstate/evals/durability-650c-core-host-20261111T182702
   indication, not a measured saving. Haiku cost the same as before ($0.05 against $0.047).
 - Spend: $1.15 and $1.25 for the two runs, and about $0.10 for the run described next.
 
-A first run (`~/.local/state/projectstate/evals/durability-650-core-host-20261111T145422Z-haiku`)
+A first run (`<state-dir>/evals/durability-650-core-host-20261111T145422Z-haiku`)
 was stopped and is not counted: the eval's repository did not yet carry the journey
 tool. It left one finding worth keeping. In its second chain the haiku sessions found
 that the contract named a tool that was missing, did not type the result by hand, said
@@ -72,9 +72,9 @@ mismatch.
 
 - Suite on the released code, `python3 -B -m pytest scripts/ evals/ -q -o addopts="" -p no:cacheprovider`:
   626 passed, 1 skipped on Python 3.14.8 and on Python 3.13.15.
-- Gate exit codes: for each of the 22 other v6 repositories under `~/Projects` with a
+- Gate exit codes: for each of the 22 other v6 repositories under `<fleet-root>` with a
   vendored gate, the 6.5.0 gate returned the same exit code as the repository's own gate.
-- Two independent reviews by Codex, read only (`~/.local/state/projectstate/program-20261110/logs/review-650-REPORT.md`
+- Two independent reviews by Codex, read only (`<state-dir>/program-20261110/logs/review-650-REPORT.md`
   and `review2-650-REPORT.md`). The first passed 2 of 9 claims. Fixed after it, each with
   a test: the journey tool followed a slice id such as `../../outside` out of the
   repository, and a rollback deleted a dangling artifact symlink; the fleet doctor lost an
@@ -117,3 +117,10 @@ mismatch.
   provenance. A closed block with such a tag is dropped even if the owner typed it.
 - For a slice proven by a run, nothing forces the owner to look. The list of open
   decisions can grow without limit.
+
+## Owner decision
+
+- Decision: accepted
+- Date: 2026-11-26
+- Owner words: "accept"
+- Recorded by: scripts/projectstate_decide.py

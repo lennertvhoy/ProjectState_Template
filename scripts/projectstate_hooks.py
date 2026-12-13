@@ -17,13 +17,15 @@ What v2 changes. (1) ``record`` replaces each pasted block (Claude Code 2.1.x wr
 ``<pasted_content id="..">..</pasted_content id="..">``, the closing tag repeating the id) with one line
 ``[pasted text, N characters, not the owner's words: "<first 80 characters, one line>"]``: pastes are usually
 reports, logs or web text the owner did not write, and replaying them as the owner's words is a prompt-injection
-path. An unclosed paste marker runs to the end of the prompt. The owner's typed words stay verbatim, with v1's
-secret redaction, size caps and duplicate suppression. (2) ``brief`` replaces v1's small newest-only window
-with a compact block, hard-capped at 6000 characters: the standing words the owner already wrote down
-(``## Durable constraints`` in PROJECT.md, then ``.projectstate/standing.md``), the current slice from
-STATE.yaml including whether a journey result was recorded by a run or typed by hand, the owner's earlier
-words that may set standing rules (framed as context, not a task list), and the owner's most recent requests,
-each marked as possibly already done.
+path. An unclosed paste marker runs to the end of the prompt. A prompt that opens with a scheduler's charter
+heading (``# Unattended burn session: charter``, ``# Scheduled task: charter``; see ``CHARTER_HEAD``) is not recorded,
+briefed or offered at stop either: it is the scheduler's text for one unattended session, not the owner's words.
+The owner's typed words stay verbatim, with v1's secret redaction, size caps and duplicate suppression.
+(2) ``brief`` replaces v1's small newest-only window with a compact block, hard-capped at 6000 characters: the
+standing words the owner already wrote down (``## Durable constraints`` in PROJECT.md, then
+``.projectstate/standing.md``), the current slice from STATE.yaml including whether a journey result was recorded by
+a run or typed by hand, the owner's earlier words that may set standing rules (framed as context, not a task list),
+and the owner's most recent requests, each marked as possibly already done.
 (3) ``stop`` notices, once per entry, when this session's words read as standing instructions and are not yet
 written down, and asks the agent to file them before it finishes.
 
@@ -111,6 +113,15 @@ PASTE_OPENER = re.compile(r'<pasted_content\s+id="([^"]+)">')
 HOST_TAGS = ("task-notification", "system-reminder", "local-command-stdout", "local-command-stderr", "bash-stdout",
              "bash-stderr")
 HOST_OPENER = re.compile(r"<(" + "|".join(HOST_TAGS) + r")(?:\s[^<>]*)?>")
+# The heading a scheduler puts at the top of an unattended session: the text below it is the scheduler's charter for
+# one session, not the owner's words, so it is never recorded, offered at stop, or replayed in a brief. Only the
+# first non-blank line counts, so words that merely mention the heading stay the owner's. Seen live 2026-11-13:
+# an unattended runner's "# Unattended burn session: charter" was logged and offered at stop as a standing rule;
+# "# Scheduled task: charter" is the same heading from an external task scheduler.
+CHARTER_HEAD = re.compile(
+    r"^\s*#{1,6}\s*(?:unattended\s+(?:burn|work|verify)\s+session|scheduled\s+task)\s*:\s*charter\b",
+    re.IGNORECASE,
+)
 VERIFIED_LINE = re.compile(r"^-\s+Verified:\s*(\d{4}-\d{2}-\d{2}T[\d:]+Z) by scripts/projectstate_verify\.py\b",
                            re.MULTILINE)
 PRIMARY_HEAD = re.compile(r"^##\s+primary journey\s*$", re.IGNORECASE | re.MULTILINE)
@@ -300,13 +311,24 @@ def drop_host_blocks(text: str) -> str:
     return "".join(out)
 
 
+def reads_charter(text: str) -> bool:
+    """Whether ``text`` opens with a scheduler's charter heading (see CHARTER_HEAD).
+
+    Only the first non-blank line is read: a charter is a whole prompt the scheduler wrote, so a heading that shows
+    up later in a prompt is the owner quoting or asking about it."""
+    for line in text.splitlines():
+        if line.strip():
+            return bool(CHARTER_HEAD.match(line))
+    return False
+
+
 def append_entry(root: Path, prompt: str, session: str, now: dt.datetime | None = None) -> bool:
     """Append one owner prompt; return False when it is too short, repeated or the log cannot be written safely.
 
-    Text the host generated (see drop_host_blocks) is dropped first, so a prompt that is nothing else is not
-    recorded."""
+    Text the host generated (see drop_host_blocks) and a scheduler's charter (see reads_charter) are dropped first,
+    so a prompt that is nothing else is not recorded."""
     body = redact(replace_pastes(drop_host_blocks(prompt).strip()))
-    if len(body) < MIN_PROMPT_CHARS:
+    if len(body) < MIN_PROMPT_CHARS or reads_charter(body):
         return False
     if len(body) > MAX_ENTRY_CHARS:
         body = body[:MAX_ENTRY_CHARS] + "\n[truncated]"
@@ -336,11 +358,12 @@ def append_entry(root: Path, prompt: str, session: str, now: dt.datetime | None 
 
 
 def reads_standing(body: str) -> bool:
-    return bool(STANDING_MARKERS.search(body))
+    """The owner's words that read as standing; a scheduler's charter is not the owner's words at all."""
+    return not reads_charter(body) and bool(STANDING_MARKERS.search(body))
 
 
 def reads_strong(body: str) -> bool:
-    return bool(STRONG_MARKERS.search(body))
+    return not reads_charter(body) and bool(STRONG_MARKERS.search(body))
 
 
 def reads_oneoff(body: str) -> bool:
@@ -570,8 +593,8 @@ def words_sections(root: Path, standing_blob: str) -> tuple[str, str]:
         if taken >= REQUESTS_COUNT:
             break
         stamp, _session, body = found[index]
-        if reads_pool(body):
-            continue  # standing entries live in the pool; one-off-vetoed ones belong here
+        if reads_pool(body) or reads_charter(body):
+            continue  # standing entries live in the pool, one-off-vetoed ones here; a charter belongs nowhere
         block = f"[{stamp}] {shorten(body, REQUEST_KEEP)}"
         if used + len(block) + 1 > REQUESTS_CHARS:
             break

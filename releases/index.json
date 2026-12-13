@@ -1,7 +1,7 @@
 {
   "format": "projectstate-release-index/1",
   "state_schema": "projectstate-template-v6",
-  "latest": "6.5.0",
+  "latest": "6.5.1",
   "releases": [
     {
       "release": "6.0.0",
@@ -77,6 +77,19 @@
       "hooks_sha256": "dcbc0508de522ef9bcbe8f1a7856ec8addf844e66ecbef7886a6d73d31390e38",
       "opencode_plugin_sha256": "27ea94ab3e1b788afad9f6ca840b3fc54a5bb788b7aa109596176c4b203df10f",
       "verify_sha256": "03c2d742b8e5900cfb05a772332e9e0911aef2d73793ff8fa386defe7c2d6455"
+    },
+    {
+      "release": "6.5.1",
+      "date": null,
+      "tag": "v6.5.1",
+      "status": "draft",
+      "gate_sha256": null,
+      "contract_sha256": null,
+      "instance_action": "mechanical",
+      "summary": "The contract says that a recorded owner decision also sets STATE.yaml, that new work waits with a slice proven by eye, that a decision is appended, and that the opt-in host hooks ignore a scheduler's charter.",
+      "hooks_sha256": null,
+      "opencode_plugin_sha256": null,
+      "verify_sha256": null
     }
   ]
 }

@@ -45,10 +45,10 @@ branch `feat/optional-persistent-threads`.
 - `prompts/PERSISTENT_THREADS.md`: optional role prompts and recoverable task
   packet; generated AGENTS.md carries the standalone compact rules.
 - `rollout.json`: project-by-project staging disposition and preservation hashes.
-- Local reference source: `~/Projects/.projectstate-handoffs/persistent-threads-2026-09-05`.
+- Local reference source: `<fleet-root>/.projectstate-handoffs/persistent-threads-2026-09-05`.
   Contains a generated six-file core, migration guide, optional prompts, and
   SHA256SUMS. It is a local review source, not a published release.
-- `~/Projects/AGENTS.md`: inherited first-task directive for all projects.
+- `<fleet-root>/AGENTS.md`: inherited first-task directive for all projects.
 - Temporary rollout/verification commands:
   `python3 /tmp/queue-projectstate-threads.py` and
   `python3 /tmp/verify-projectstate-thread-rollout.py`. These are one-off local
@@ -69,7 +69,7 @@ future work without turning evidence into a project.
 Applicable Git preflights permitted local mutations for example-project-09,
 example-project-11, example-project-14, example-project-16, example-project-20, example-project-31,
 and example-project-32. Command pattern:
-`python3 scripts/projectstate_git_safety_check.py --repo ~/Projects/<project> --mode worktree --worktree-opt-in --trusted-local-machine --format json`.
+`python3 scripts/projectstate_git_safety_check.py --repo <fleet-root>/<project> --mode worktree --worktree-opt-in --trusted-local-machine --format json`.
 Existing worktrees/branches were retained for these bounded notice edits. All
 other indexed paths were verified unchanged. Existing unstaged AGENTS.md changes
 were excluded from staging, including earlier migration notices.

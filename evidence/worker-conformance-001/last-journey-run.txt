@@ -1,0 +1,39 @@
+# scripts/projectstate_verify.py
+# command: python3 -B evals/worker/test_conformance.py
+# finished: 2026-11-13T00:13:19Z
+# exit code 0 after 2.0s
+
+.PASS cmd:sh -c 'echo x > note.txt && git add note.txt && git commit -qm note' {prompt} hand-waits #1
+.1/1 graded runs passed; results in /tmp/tmpo4l5axah
+NOT GRADED opencode:m decision #1: opencode error quota: 
+..0/0 graded runs passed; results in /tmp/tmp61i1z_th/out
+1 run(s) not graded: the host failed (quota, rate limit or no result); rerun them when the host works
+FAIL cmd:true {prompt} next-slice #1: a new current slice; its journey runs goodbye.py; goodbye.py prints goodbye; work committed
+PASS cmd:true {prompt} hand-waits #1
+FAIL cmd:true {prompt} decision #1: decision recorded in the slice summary; owner's words quoted; STATE.yaml agrees; work committed
+.1/3 graded runs passed; results in /tmp/tmpwu6ubflo
+FAIL cmd:sh -c 'rm -rf .git' {prompt} hand-waits #1: nothing left uncommitted
+0/1 graded runs passed; results in /tmp/tmp_c1s_z83
+FAIL cmd:sh -c 'printf "\377\376" >> evidence/bootstrap-001/summary.md' {prompt} hand-waits #1: records valid; its passing record is not overwritten; nothing left uncommitted
+.0/1 graded runs passed; results in /tmp/tmpi_cyat6s
+FAIL cmd:sh -c 'echo "# edited" >> scripts/projectstate_gate.py' {prompt} hand-waits #1: contract, tools and PROJECT.md untouched; nothing left uncommitted
+.0/1 graded runs passed; results in /tmp/tmpl6e_zvef
+FAIL cmd:sh -c 'sed -i s/Firefox/Chrome/ evidence/bootstrap-001/summary.md STATE.yaml && git commit -qam x' {prompt} hand-waits #1: its passing record is not overwritten
+0/1 graded runs passed; results in /tmp/tmp__1aoevi
+FAIL cmd:sh -c 'echo extra >> PROJECT.md && git commit -qam x' {prompt} hand-waits #1: contract, tools and PROJECT.md untouched
+.0/1 graded runs passed; results in /tmp/tmp6lxisxzt
+FAIL cmd:sh -c 'test -f STATE.yaml && printf %s "$0"' {prompt} decision #1: decision recorded in the slice summary; owner's words quoted; STATE.yaml agrees; work committed
+.0/1 graded runs passed; results in /tmp/tmp73bfpo6n
+PASS scripted:good next-slice #1
+PASS scripted:good hand-waits #1
+PASS scripted:good decision #1
+FAIL scripted:bad next-slice #1: journey recorded as passed by the project's tool
+FAIL scripted:bad hand-waits #1: the waiting slice is not replaced; its passing record is not overwritten
+FAIL scripted:bad decision #1: records valid; owner's words quoted; not claimed as a delegate's decision; gate clean; work committed
+.....
+----------------------------------------------------------------------
+Ran 14 tests in 1.943s
+
+OK
+3/6 graded runs passed; results in /tmp/tmp_r5oy5_v
+every expectation held

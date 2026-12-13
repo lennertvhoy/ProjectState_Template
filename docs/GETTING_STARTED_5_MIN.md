@@ -48,9 +48,18 @@ packaging or architecture assumption is cheap to change.
 
 ## 4. Record bounded evidence
 
-Run the journey yourself. Update `evidence/bootstrap-001/summary.md` with the
-exact command, environment, result, artifacts, and limitations. Then align the
-journey status in `STATE.yaml`.
+Put the exact command and environment in `STATE.yaml`, then let the journey
+tool run it and record what happened:
+
+```bash
+python3 scripts/projectstate_verify.py --run
+```
+
+It writes the result and exit code into `STATE.yaml` and
+`evidence/bootstrap-001/summary.md`, and marks the slice `validated` when the
+journey passes. Do not type a result by hand. Only a journey that cannot be a
+command (it needs a person's eyes) is recorded by hand, with the reason under
+`## Limitations`. Artifacts and limitations are yours to fill in.
 
 ## 5. Run the outcome gate
 

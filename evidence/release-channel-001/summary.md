@@ -11,8 +11,8 @@ The session stopped once for quota (handoff recorded at `11079a4`) and resumed.
 
 ## Primary journey
 
-- Environment: Local Linux workstation; system Python 3 with PyYAML; real ~/Projects read-only; scratch copies outside ~/Projects
-- Command: `python3 scripts/test_release_channel.py --fleet-root ~/Projects`
+- Environment: Local Linux workstation; system Python 3 with PyYAML; real <fleet-root> read-only; scratch copies outside <fleet-root>
+- Command: `python3 scripts/test_release_channel.py --fleet-root <fleet-root>`
 - Result: passed
 - Exit code: 0
 
@@ -25,7 +25,7 @@ Run on 2026-10-07 after the 6.3.0 cut with Python 3.13.15. It printed
   most 10,000 characters, and each scaffold's gate exits 1 honestly.
 - StatePort: its `validationCommand` string is pinned unchanged, and its rule
   holds for all three generated projects.
-- Fleet doctor on the real `~/Projects`: 44 repositories (21 v6, 14 v5, 9
+- Fleet doctor on the real `<fleet-root>`: 44 repositories (21 v6, 14 v5, 9
   other) in 2.0s.
   - Gates: 18 behind, 2 unknown. The unknown ones are StatePort and
     example-project-37, both edited locally.

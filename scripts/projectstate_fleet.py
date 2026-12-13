@@ -72,6 +72,11 @@ STATE_BYTES_FLAG = 16384
 PROJECT_BYTES_FLAG = 6144
 LOCAL_LINES_FLAG = 150
 UNMANAGED_LINES_FLAG = 200
+WORKTREE_COUNT_FLAG = 3
+HYGIENE_SKIP_DIRS = frozenset({
+    ".git", ".worktrees", ".projectstate-clones", ".venv", "venv",
+    "node_modules", "__pycache__", "vendor", "dist", "build",
+})
 OBJECTIVE_CHARS = 120
 NEXT_ACTION_CHARS = 160
 DETAIL_CHARS = 160
@@ -349,6 +354,70 @@ def git_facts(path: Path) -> dict[str, Any] | None:
 
 def git_usable(facts: dict[str, Any] | None) -> bool:
     return facts is not None and facts["branch"] is not None
+
+
+def hygiene_report(path: Path, git_info: dict[str, Any] | None) -> dict[str, Any]:
+    """Read-only hygiene signals: worktree count (>3), nested .git dirs, and root scratch debris."""
+    worktrees: int | None = None
+    if git_usable(git_info):
+        common_raw = git_line(path, "rev-parse", "--git-common-dir")
+        if common_raw:
+            common = Path(common_raw)
+            if not common.is_absolute():
+                common = (path / common).resolve()
+            wt_dir = common / "worktrees"
+            linked = 0
+            if wt_dir.is_dir() and not wt_dir.is_symlink():
+                with contextlib.suppress(OSError):
+                    linked = sum(1 for item in wt_dir.iterdir() if item.is_dir() and not item.is_symlink())
+            worktrees = 1 + linked
+
+    nested_git: list[str] = []
+    for dirpath, dirnames, filenames in os.walk(path, topdown=True, followlinks=False):
+        current = Path(dirpath)
+        rel_dir = current.relative_to(path)
+        depth = len(rel_dir.parts)
+        if depth > 0 and (".git" in dirnames or ".git" in filenames):
+            nested_git.append((rel_dir / ".git").as_posix())
+            dirnames[:] = [d for d in dirnames if d != ".git"]
+        if depth >= 5:
+            dirnames[:] = []
+            continue
+        dirnames[:] = sorted(
+            d for d in dirnames
+            if d not in HYGIENE_SKIP_DIRS and not (current / d).is_symlink()
+        )
+    nested_git.sort()
+
+    root_debris: list[str] = []
+    with contextlib.suppress(OSError):
+        for entry in sorted(path.iterdir(), key=lambda p: p.name):
+            if entry.is_symlink() or not entry.is_file():
+                continue
+            name = entry.name
+            if ".gateout." in name or name.endswith(".err"):
+                root_debris.append(name)
+                continue
+            if name.endswith((".log", ".out", ".tmp")):
+                with contextlib.suppress(OSError):
+                    if entry.stat().st_size == 0:
+                        root_debris.append(name)
+
+    flags: list[str] = []
+    if worktrees is not None and worktrees > WORKTREE_COUNT_FLAG:
+        flags.append(f"{worktrees} git worktrees (above {WORKTREE_COUNT_FLAG})")
+    if nested_git:
+        flags.append(f"{len(nested_git)} nested .git dir(s): {', '.join(nested_git[:3])}")
+    if root_debris:
+        flags.append(f"{len(root_debris)} root debris file(s): {', '.join(root_debris[:3])}")
+
+    return {
+        "worktrees": worktrees,
+        "worktree_warning": worktrees is not None and worktrees > WORKTREE_COUNT_FLAG,
+        "nested_git_dirs": nested_git,
+        "root_debris": root_debris,
+        "flags": flags,
+    }
 
 
 def slice_history(repo: Path, slice_id: str | None, today: dt.date) -> dict[str, Any]:
@@ -950,13 +1019,15 @@ def proof_report(path: Path, payload: dict[str, Any], slice_id: str, facts: dict
 
 def scan_repository(path: Path, payload: dict[str, Any] | None, kind: str, problem: str | None,
                     ctx: Context, is_template: bool) -> dict[str, Any]:
+    git_info = git_facts(path)
     repo: dict[str, Any] = {
         "name": path.name,
         "path": str(path),
         "kind": kind,
         "role": "template" if is_template else None,
         "problem": problem,
-        "git": git_facts(path),
+        "git": git_info,
+        "hygiene": hygiene_report(path, git_info),
     }
     if kind != "v6" or payload is None:
         return repo
@@ -1163,6 +1234,13 @@ def build_inbox(repos: list[dict[str, Any]], ctx: Context) -> dict[str, list[dic
         for risk in current["risks_due"]:
             review.append(inbox_item(repo, "risk-acceptance",
                                      f"{name}: risk {risk['id']} temporary acceptance {due_text(risk)}", **risk))
+        hygiene = repo.get("hygiene") or {}
+        for flag in hygiene.get("flags") or []:
+            review.append(inbox_item(
+                repo, "repo-hygiene",
+                f"{name}: hygiene warning — {flag}",
+                hygiene=hygiene,
+            ))
         branch = repo["update_branch"]
         if branch and branch["fast_forward"]:
             command = f"git -C {shlex.quote(repo['path'])} merge --ff-only {shlex.quote(branch['branch'])}"
@@ -1206,6 +1284,7 @@ def summarize(repos: list[dict[str, Any]], inbox: dict[str, list[dict[str, Any]]
         "verdicts": {state: sum(repo["verdict"]["verdict"] == state for repo in v6) for state in VERDICTS},
         "proof": {state: sum((repo["proof"] or {}).get("status") == state for repo in v6) for state in PROOF_STATES},
         "size_flagged": sum(bool(repo["sizes"]["flags"]) for repo in v6),
+        "hygiene_flagged": sum(bool((repo.get("hygiene") or {}).get("flags")) for repo in repos),
         "notices": sum(repo["notices"]["total"] for repo in v6),
         "silent_replacements_before_rule": sum(
             1 for repo in v6 for found in repo["silent_replacements"]
@@ -1375,6 +1454,13 @@ def render_markdown(report: dict[str, Any]) -> str:
                if repo["git"] is not None and repo["git"]["error"]]
     lines.append(f"- Git problems: {len(failing)}" + ("." if not failing else ":"))
     lines += [f"  - {name}: {problem}" for name, problem in failing]
+    hygiene_flagged = [
+        (repo["name"], flag)
+        for repo in report["repositories"]
+        for flag in (repo.get("hygiene") or {}).get("flags", [])
+    ]
+    lines.append(f"- Hygiene flags: {len(hygiene_flagged)}" + ("." if not hygiene_flagged else ":"))
+    lines += [f"  - {name}: {flag}" for name, flag in hygiene_flagged]
     # Repository text is untrusted: never let it drive the terminal that prints the report.
     return CONTROL_CHARS.sub("?", "\n".join(lines) + "\n")
 

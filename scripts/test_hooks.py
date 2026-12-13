@@ -257,6 +257,61 @@ def test_a_long_prompt_of_unclosed_host_tags_is_handled_in_linear_time() -> None
     assert time.monotonic() - started < 2.0
 
 
+CHARTER = (
+    "# Unattended burn session: charter\n\n"
+    "You are one of several unattended Claude sessions that the scheduler starts. Nobody is watching this session\n"
+    "and nobody will answer a question. Never leave this machine without a report, and always write the report to\n"
+    "the path below before you stop.\n\n"
+    "## Your mission\n\nFix what is wrong and make it optimal.\n"
+)
+
+
+def test_a_scheduler_charter_is_not_the_owners_words(tmp_path: Path) -> None:
+    """Seen live on 2026-11-13: an unattended session's charter was logged and offered at stop, asking the agent
+    to put the scheduler's text into PROJECT.md as the owner's standing rule."""
+    assert not hooks.append_entry(tmp_path, CHARTER, "abc12345", NOW)
+    assert not (tmp_path / ".projectstate").exists()  # nothing to record, so nothing is created
+    done = hook(tmp_path, "record", session_id="abc12345", prompt=CHARTER)
+    assert done.returncode == 0 and not (tmp_path / ".projectstate" / "owner-log.md").exists()
+    assert "Nobody is watching this session" not in hooks.brief_text(tmp_path)
+
+
+def test_every_shape_of_the_scheduler_charter_is_recognised_and_nothing_else_is() -> None:
+    for charter in (CHARTER,
+                    "\n\n  " + CHARTER,                                   # blank lines and indentation first
+                    CHARTER.replace("# Unattended", "### Unattended"),     # any heading level
+                    "# Unattended work session: charter\n\nNever stop early, always report.\n",
+                    "# Scheduled task: charter (at the desk)\n\nNever leave this machine, always report.\n"):
+        assert hooks.reads_charter(charter), charter[:60]
+    for typed in ("what does \"# Unattended burn session: charter\" mean?",
+                  "heres what the session got:\n# Unattended burn session: charter\nand it never asked me anything",
+                  "Never start a burn session without asking me.",
+                  "the unattended burn session: charter was offered to me",
+                  "## Charter\n\nNever leave this machine, always report."):
+        assert not hooks.reads_charter(typed), typed[:60]
+
+
+def test_a_charter_already_in_the_log_is_never_offered_or_briefed(tmp_path: Path) -> None:
+    """A log written before this rule, or by a copy of an older tool, still holds the charter: it stays unread."""
+    directory = tmp_path / ".projectstate"
+    directory.mkdir()
+    owner_words = "Never leave the media folder out of the backup."
+    (directory / "owner-log.md").write_text(
+        "# Owner log\n\n"
+        + hooks.render_entry("2026-11-13T10:00:00Z", "sess0001-abcd", CHARTER)
+        + hooks.render_entry("2026-11-13T10:01:00Z", "sess0001-abcd", owner_words)
+    )
+    decision = hooks.stop_decision(tmp_path, {"session_id": "sess0001-abcd", "stop_hook_active": False})
+    assert decision is not None
+    reason = json.loads(decision)["reason"]
+    assert owner_words in reason
+    assert "Nobody is watching this session" not in reason and "Unattended burn session" not in reason
+    offered = json.loads((directory / "offered.json").read_text())
+    assert offered["offered"] == ["2026-11-13T10:01:00Z"]  # the charter entry was never a candidate
+    brief = hooks.brief_text(tmp_path)
+    assert owner_words in brief and "Nobody is watching this session" not in brief
+
+
 def test_a_wrapped_durable_constraint_is_briefed_whole() -> None:
     project = (
         "# Demo\n\n## Durable constraints\n\n- Short rule.\n"

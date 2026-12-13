@@ -1,4 +1,4 @@
-journey: template ~/Projects/ProjectState_Template, fleet root ~/Projects, scratch <scratch>
+journey: template <repo-root>, fleet root <fleet-root>, scratch <scratch>
 PASS  release index latest names the gate RELEASE: gate 6.3.0, index latest 6.3.0
 --- generated projects
 PASS  new-core: init_template.py new --profile core exits 0: ...6 declared assets) Fresh Git repository: main (template history was not inherited) Next: 1. Read README.md and AGENTS.md 2. Confirm PROJECT.md and define the primary journey in STATE.yaml 3. Run the real journey and record evidence/bootstrap-001/summary.md 4. Run python3 scripts/projectstate_gate.py
@@ -49,7 +49,7 @@ INFO  doctor contract statuses: current 0, draft 0, behind 0, edited 0, unmanage
 INFO  doctor inbox items per section: decisions 8, blocked 4, needs_review 20, ready_to_merge 0
 INFO  doctor runtime: 2.0s for 44 repositories
 --- update on copies
-PASS  example-project-08: real instance found under the fleet root: ~/Projects/example-project-08
+PASS  example-project-08: real instance found under the fleet root: <fleet-root>/example-project-08
 PASS  example-project-08: git archive HEAD copied into the scratch fleet
 PASS  example-project-08: scratch copy committed as a clean base
 PASS  example-project-08: update dry run exits 0 and plans without refusing: exit 0; gate replace (6.2.0 -> 6.3.0), contract convert: removed 9 known template sections, 0 refresh sections, 0 notices, 0 modified sections
@@ -66,7 +66,7 @@ PASS  example-project-08: the updated gate prints the release: projectstate-gate
 PASS  example-project-08: template gate verdict is unchanged or better: not validated -> not validated
 PASS  example-project-08: a second --apply changes nothing: exit 0
 PASS  example-project-08: the update never touched the git index
-PASS  example-project-05: real instance found under the fleet root: ~/Projects/example-project-05
+PASS  example-project-05: real instance found under the fleet root: <fleet-root>/example-project-05
 PASS  example-project-05: git archive HEAD copied into the scratch fleet
 PASS  example-project-05: scratch copy committed as a clean base
 PASS  example-project-05: update dry run exits 0 and plans without refusing: exit 0; gate replace (6.2.0 -> 6.3.0), contract convert: removed 9 known template sections, 0 refresh sections, 0 notices, 0 modified sections
@@ -90,7 +90,7 @@ PASS  temporary directories removed
   template 6.3.0 (released): gate sha256 a5c9f5c58574, contract sha256 0b3795520ecf
   generation: new-core, new-hardened, adopt-core generated and checked
   StatePort contract: validationCommand pinned; rule holds for 3/3 generated projects
-  fleet doctor on ~/Projects: 44 repositories (v6 21, v6-invalid 0, v5 14, other 9), runtime 2.0s
+  fleet doctor on <fleet-root>: 44 repositories (v6 21, v6-invalid 0, v5 14, other 9), runtime 2.0s
     gates: current 0, draft 0, behind 18, unknown 2, missing 0, symlink 0, unreadable 0
     contracts: current 0, draft 0, behind 0, edited 0, unmanaged 20, malformed 0, missing 0, unreadable 0
     inbox: decisions 8, blocked 4, needs_review 20, ready_to_merge 0

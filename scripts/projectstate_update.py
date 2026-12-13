@@ -28,7 +28,6 @@ runs git commands that write (temporary worktrees outside every repository).
 from __future__ import annotations
 
 import argparse
-from contextlib import suppress
 import difflib
 import json
 import os

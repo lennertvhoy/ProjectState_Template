@@ -18,9 +18,13 @@ Before non-trivial edits, inspect Git state, preserve unrelated changes, and use
 a private branch from current upstream. Do not force-push or rewrite shared
 history.
 
-Record exact command, environment, result, artifacts, and limitations in
-evidence/<slice-id>/summary.md. Update STATE.yaml coherently, run relevant
-secondary checks, and finish with python3 scripts/projectstate_gate.py.
+Record the journey with python3 scripts/projectstate_verify.py --run: it runs
+the recorded command and writes the result into STATE.yaml and
+evidence/<slice-id>/summary.md. Never type a journey result by hand; only a
+journey that cannot be a command (it needs a person's eyes) is recorded by hand,
+with the reason under ## Limitations. Then set next_action, artifacts and
+limitations yourself, run relevant secondary checks, and finish with
+python3 scripts/projectstate_gate.py.
 
 ProjectState is coordination only; the application must not read its files at
 runtime.

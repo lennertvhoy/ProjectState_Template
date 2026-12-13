@@ -3,6 +3,8 @@
 ProjectState is a small, repo-based workflow for keeping coding agents aligned
 with a real product outcome.
 
+[Open Engineering Workshop](https://lennertvhoy.github.io/) · [Field Guide: ProjectState v6](https://lennertvhoy.github.io/Lenny_Guides/workflows/projectstate/)
+
 Current template version: `projectstate-template-v6`
 
 The default is deliberately narrow: one human-owned project definition, one
@@ -295,7 +297,10 @@ empty `.claude/settings.json` or `.opencode/plugins/` behind). After a restart:
 - **Every owner prompt is logged** verbatim to `.projectstate/owner-log.md`. A
   pasted block is logged as one line saying it is pasted text, not the owner's
   words. Prompts that an orchestrating agent writes to OpenCode subagents are not
-  logged. Obvious secrets are redacted on a best-effort basis.
+  logged, and neither is an unattended session's charter: a prompt that opens with
+  `# Unattended burn session: charter` or `# Scheduled task: charter` is the
+  scheduler's text, so it is never logged, briefed or offered at stop. Obvious
+  secrets are redacted on a best-effort basis.
 - **Every session starts with a brief** of at most 6,000 characters, built from
   the files and git: the durable constraints in `PROJECT.md`, the current slice
   and whether its journey result was recorded by a run or typed by hand, a pending
@@ -418,3 +423,8 @@ python3 -m pytest scripts/ -q
 ```
 
 A local pass is not remote delivery, CI verification, release, or human acceptance.
+
+## Field notes & workshop
+
+- **[ProjectState v6 in Lenny Guides](https://lennertvhoy.github.io/Lenny_Guides/workflows/projectstate/)** — measured evaluations, hook design, and why external journey receipts beat self-reported status.
+- **[Open Engineering Workshop](https://lennertvhoy.github.io/)** — field manual, interactive labs, and companion repo-native state tools (`StudyState_Template`, `cognitionstate-template`, `StatePort`).

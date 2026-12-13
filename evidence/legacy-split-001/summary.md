@@ -12,7 +12,7 @@ vendors its own scripts and does not run this template's v5 tooling.
 ## Primary journey
 
 - Environment: local Linux workstation; fresh local clone of feat/release-channel-6.3 in the session scratchpad; system Python 3
-- Command: `git clone -q --branch feat/release-channel-6.3 ~/Projects/ProjectState_Template <scratchpad>/fresh-clone && cd <scratchpad>/fresh-clone && python3 scripts/test_outcome_core.py && python3 -m pytest scripts/ evals/ -q`
+- Command: `git clone -q --branch feat/release-channel-6.3 <repo-root> <scratchpad>/fresh-clone && cd <scratchpad>/fresh-clone && python3 scripts/test_outcome_core.py && python3 -m pytest scripts/ evals/ -q`
 - Result: passed
 - Exit code: 0
 

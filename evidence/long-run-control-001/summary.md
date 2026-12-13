@@ -49,12 +49,12 @@ plus the optional prompt.
   finalization, and evidence guidance.
 - `scripts/test_long_run_control.py`: 6 behavioral fixture tests.
 - `docs/UPGRADING.md`: bounded long-run control refresh section.
-- Snapshot bundle: `~/Projects/.projectstate-handoffs/long-run-control-2026-09-06`
+- Snapshot bundle: `<fleet-root>/.projectstate-handoffs/long-run-control-2026-09-06`
   with `core/`, `docs/UPGRADING.md`, `prompts/LONG_RUN_CONTROL.md`,
   `README.md`, `SHA256SUMS`.
-- Queue: inherited directive in `~/Projects/AGENTS.md`, project-local
+- Queue: inherited directive in `<fleet-root>/AGENTS.md`, project-local
   notices in each downstream `AGENTS.md`, and fabric packages under
-  `~/.local/state/project-fabric/queue/<Project>/long-run-control-2026-09-06/`.
+  `<state-dir>/queue/<Project>/long-run-control-2026-09-06/`.
 
 ## Limitations
 

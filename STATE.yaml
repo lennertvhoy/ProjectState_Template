@@ -4,25 +4,23 @@ profile: core
 project:
   outcome_ref: "PROJECT.md#outcome"
 current_slice:
-  id: proof-by-run-001
-  objective: "Release 6.5.0: a slice proven by a tool's run moves on, and one proven only by word waits for the owner; the journey-recording tool is vendored beside the gate."
+  id: worker-conformance-001
+  objective: "From 2026-11-15 cheaper models run the fleet: a one-command eval shows whether a given agent follows the template, and the template's guidance outside the managed contract stops telling agents to type a journey result by hand."
   status: validated
-  # Owner request 2026-11-11: "proceed optimally" on the proposal to improve the contract and the gate.
+  # Charter of the unattended burn session of 2026-11-13: "the instructions and gates must be followable by a DeepSeek-class worker without help. Prove it with the template's own tests. No release is published."
   acceptance:
-    - "In a new project, the project's own projectstate_verify.py --run records a passing journey and marks the slice validated, and the gate names the run; a journey typed by hand is named as such and waits for the owner."
-    - "The fleet doctor keeps listing a run-proven slice whose decision is open, also after the next slice follows it, and a decision can be recorded on it."
-    - "projectstate_update.py brings a 6.4.0 instance to 6.5.0 (gate, journey tool, contract block), and the gate's exit code is unchanged for every v6 repository under ~/Projects."
-    - "The 6.5.0 contract with hooks is measured on the durability eval with haiku and sonnet before the release, and the result is recorded as measured."
-    - "The host hooks no longer record a host notification as the owner's words."
+    - "evals/worker/conformance.py grades any agent (claude, opencode, a command, or a script) on three scenarios only from the files it leaves; a scripted worker that follows the contract passes all three and one that breaks it fails each."
+    - "The startup prompts, the beginner docs and the generator's next steps tell agents to record the journey with projectstate_verify.py --run."
+    - "Measured with a real model, and every contract defect found is either fixed in a release draft that is measured again, or recorded as open."
   primary_journey:
-    description: "In scratch projects made by init_template.py: record a journey with the vendored tool, follow the slice with the next one, decide the earlier slice, type a result by hand, and update a 6.4.0 instance."
-    command: "python3 -B scripts/test_proof_by_run.py"
-    environment: "local Linux workstation, Python 3.14; scratch projects in a temporary directory; reads this repository's v6.4.0 tag"
+    description: "Build toy projects with init_template.py, run a scripted worker that follows the contract and one that breaks it through every scenario, and check the grades."
+    command: "python3 -B evals/worker/test_conformance.py"
+    environment: "local Linux workstation, Python 3.14; toy projects in temporary directories"
     status: passed
-    evidence: "evidence/proof-by-run-001/summary.md"
+    evidence: "evidence/worker-conformance-001/summary.md"
 validation:
   primary_journey: passed
-  automated_tests: passed
+  automated_tests: not_run
   human_acceptance: pending
 delivery_boundary:
   name: template_release
@@ -30,4 +28,4 @@ delivery_boundary:
   simplification_review: null
 blockers: []
 risks: []
-next_action: "Owner: accept, reject or waive proof-by-run-001. A run recorded its journey, so the next slice may start meanwhile."
+next_action: "Owner: decide proof-by-run-001 (one line in evidence/proof-by-run-001/decision-brief.md); say 'release 6.5.1' if the contract fix on branch burn/projectstate-template-20261112 should ship, after which any agent follows evidence/worker-conformance-001/release-6.5.1-runbook.md; accept, reject or waive worker-conformance-001. From 2026-11-16 a worker measures DeepSeek with python3 -B evals/worker/conformance.py --agent opencode:opencode-go/deepseek-v4.1-flash --repeats 3, on main and in the draft worktree <worktree-dir>."

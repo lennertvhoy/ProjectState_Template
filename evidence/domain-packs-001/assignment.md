@@ -16,12 +16,12 @@ TASK W11: domain-neutral wording and optional domain packs (plan item S9).
    - personal (career, finance, life records): private data never leaves the machine; no external send or submission without the owner's explicit go; never invent facts about the person.
    Write plainly and concretely.
 
-2. Guide: docs/packs/README.md, one page. For each pack: when to use it; what a good primary journey looks like, with real examples from the owner's instances, cited by name and command. Read these from ~/Projects/*/STATE.yaml (read only):
+2. Guide: docs/packs/README.md, one page. For each pack: when to use it; what a good primary journey looks like, with real examples from the owner's instances, cited by name and command. Read these from <fleet-root>/*/STATE.yaml (read only):
    - example-project-26's scan command;
    - example-project-13' `python3 scripts/check_posts.py`;
    - example-project-19's study-loop smoke test;
    - example-project-05's operating journey;
-   - example-project-08's camera alert journey;
+   - example-project-08's sensor alert journey;
    - example-project-20's `runtime/<control script>` check/start/status;
    - a game-guide instance's `tools/session.py`.
    Also give typical risks and stop-lines, and typical owner decisions. Keep personal details out: describe the projects by type and command, not their private content.
@@ -32,7 +32,7 @@ TASK W11: domain-neutral wording and optional domain packs (plan item S9).
 
 5. Tests: for each pack, new and adopt × core and hardened produce the pack text inside Local rules, the managed block hash is unchanged, and the gate on the generated scaffold still exits 1 (honest) and never 2. An unknown pack is refused. The default output is unchanged.
 
-6. Journey, scripts/test_domain_packs.py: in a temporary directory outside ~/Projects, generate a learning-pack instance and an operations-pack instance. Give each a tiny real primary journey that a person would recognize:
+6. Journey, scripts/test_domain_packs.py: in a temporary directory outside <fleet-root>, generate a learning-pack instance and an operations-pack instance. Give each a tiny real primary journey that a person would recognize:
    - learning: a quiz checker that grades an answers file against a key and exits 0 only when all answers are correct;
    - operations: a config validator for a small INI service config (required keys, port range, no world-writable paths) that exits 0 only for a valid config.
    For each, fill PROJECT.md (user, outcome, scope, non-goals, constraints), set STATE.yaml to the slice with the real command, environment and status passed, and write the evidence summary with the exact Command, Environment, "Result: passed" and "Exit code: 0". Run the journey for real, then require the instance's own gate to exit 0. Also prove one failing case: a wrong answer or a bad port makes the journey exit non-zero. The script exits 0 only if everything holds.

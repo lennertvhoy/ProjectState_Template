@@ -13,14 +13,16 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import re
+import subprocess
 from pathlib import Path, PurePosixPath
 from typing import Any
 
 
 VERSION = "projectstate-template-v6"
 # Template release that shipped this gate; releases/index.json records its sha256.
-RELEASE = "6.5.0"
+RELEASE = "6.5.1"
 TOP_LEVEL_KEYS = {
     "version",
     "profile",
@@ -45,6 +47,13 @@ RESOLVED_BLOCKER = re.compile(r"^\W*(resolved|fixed|closed|done|superseded|clear
 WARN_STATE_BYTES = 16 * 1024
 WARN_PROJECT_BYTES = 6 * 1024
 WARN_AGENTS_LINES = 150
+WARN_STALE_COMMITS = 25
+GIT_COMMIT_SHA = re.compile(r"^[0-9a-f]{7,64}$", re.IGNORECASE)
+GIT_REDIRECT_VARS = frozenset({
+    "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR",
+    "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+    "GIT_NAMESPACE", "GIT_PREFIX", "GIT_QUARANTINE_PATH",
+})
 # Managed AGENTS.md block markers. Keep identical to scripts/projectstate_release.py; this gate stays standalone.
 START_MARKER = re.compile(r"^<!-- projectstate:managed:start release=(\d+\.\d+\.\d+) -->$", re.MULTILINE)
 END_MARKER = re.compile(r"^<!-- projectstate:managed:end -->$", re.MULTILINE)
@@ -570,6 +579,59 @@ def journey_run(root: Path) -> str | None:
     return _validate(root)[4]
 
 
+def _commits_behind_head(root: Path, commit: str) -> int | None:
+    """Return how many commits HEAD is ahead of ``commit`` (read-only), or None if unavailable."""
+    env = {k: v for k, v in os.environ.items() if k not in GIT_REDIRECT_VARS}
+    env.update(
+        GIT_OPTIONAL_LOCKS="0",
+        GIT_TERMINAL_PROMPT="0",
+        GIT_PAGER="cat",
+        LC_ALL="C",
+        GIT_CEILING_DIRECTORIES=str(root.parent),
+    )
+    try:
+        done = subprocess.run(
+            ["git", "--no-pager", "-C", str(root), "rev-list", "--count", f"{commit}..HEAD"],
+            capture_output=True,
+            stdin=subprocess.DEVNULL,
+            env=env,
+            timeout=5,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if done.returncode != 0:
+        return None
+    text = done.stdout.decode("utf-8", errors="replace").strip()
+    return int(text) if text.isdigit() else None
+
+
+def _validate_automated_receipt(root: Path, validation: dict[str, Any], warnings: list[str]) -> None:
+    """Warn when automated_tests: passed lacks a fresh verified_at_commit receipt in a git repo."""
+    if validation.get("automated_tests") != "passed":
+        return
+    raw_commit = validation.get("verified_at_commit")
+    has_git = (root / ".git").exists()
+    if raw_commit is None or (isinstance(raw_commit, str) and not raw_commit.strip()):
+        if has_git:
+            warnings.append("validation.automated_tests is passed without a validation.verified_at_commit receipt")
+        return
+    if not isinstance(raw_commit, str) or not GIT_COMMIT_SHA.fullmatch(raw_commit.strip()):
+        warnings.append("validation.verified_at_commit should be a git commit SHA (7-64 hex chars)")
+        return
+    if not has_git:
+        return
+    commit = raw_commit.strip()
+    behind = _commits_behind_head(root, commit)
+    if behind is None:
+        warnings.append(f"validation.verified_at_commit ({commit[:12]}) could not be resolved against git HEAD")
+    elif behind > WARN_STALE_COMMITS:
+        warnings.append(
+            f"validation.verified_at_commit ({commit[:12]}) is {behind} commits behind HEAD "
+            f"(above {WARN_STALE_COMMITS}); rerun automated tests"
+        )
+
+
 def _validate(root: Path) -> tuple[list[str], list[str], list[str], Any, str | None]:
     """Return (errors, blockers, warnings, human_acceptance, run): human_acceptance is None when STATE.yaml is
     unusable; run is the UTC time of the recorded journey run, or None (see journey_run)."""
@@ -658,7 +720,13 @@ def _validate(root: Path) -> tuple[list[str], list[str], list[str], Any, str | N
     evidence_path = _evidence_path(root, journey.get("evidence"), slice_id, errors)
 
     validation = _mapping(payload.get("validation"), "validation", errors)
-    _exact_keys(validation, {"primary_journey", "automated_tests", "human_acceptance"}, "validation", errors)
+    _exact_keys(
+        validation,
+        {"primary_journey", "automated_tests", "human_acceptance"},
+        "validation",
+        errors,
+        optional={"verified_at_commit", "verified_at_utc"},
+    )
     if not _is_choice(validation.get("primary_journey"), PRIMARY_STATUSES):
         errors.append("validation.primary_journey is invalid")
     if validation.get("primary_journey") != journey_status:
@@ -668,6 +736,7 @@ def _validate(root: Path) -> tuple[list[str], list[str], list[str], Any, str | N
         errors.append("validation.automated_tests is invalid")
     if automated == "failed":
         blockers.append("automated tests are explicitly failed")
+    _validate_automated_receipt(root, validation, warnings)
     human = validation.get("human_acceptance")
     if not _is_choice(human, HUMAN_STATUSES):
         errors.append("validation.human_acceptance is invalid")

@@ -27,10 +27,14 @@ For implementation:
 3. implement the smallest change that can make it pass;
 4. after two evidenced failures at the same boundary, reconsider the assumption,
    remove a moving part, and rerun the smallest journey before adding mechanism;
-5. record the exact command, environment, result, artifacts, and limitations in
-   the one evidence summary;
+5. record the journey with python3 scripts/projectstate_verify.py --run: it
+   runs the recorded command and writes the result, exit code and slice status
+   into STATE.yaml and the evidence summary. Never type a journey result by hand;
+   only a journey that cannot be a command (it needs a person's eyes) is
+   recorded by hand, with the reason under ## Limitations;
 6. run relevant secondary checks;
-7. update STATE.yaml coherently with the implementation;
+7. set what the tool cannot observe by hand: next_action, artifacts and
+   limitations;
 8. run python3 scripts/projectstate_gate.py.
 
 A failed, blocked, or unrun primary journey overrides green tests, linters,

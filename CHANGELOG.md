@@ -11,6 +11,27 @@ All notable ProjectState template changes are tracked here.
 > `PROJECTSTATE_ASSETS.json` left main with the legacy split (see 6.4.0) and
 > are at tag `v5-final`.
 
+## 6.5.1 - unreleased (draft)
+
+Instance action: mechanical. `projectstate_update.py` writes the gate (its release line) and the managed block; the
+`STATE.yaml` schema, the journey tool and the gate's exit codes are unchanged.
+
+- **An owner decision recorded by hand is one the gate accepts** (managed block). The contract told agents to
+  record the decision in the slice summary only; the gate also requires `validation.human_acceptance` and, for an
+  acceptance, `current_slice.status`. The block now names both and says to run the gate afterwards.
+- **A request for new work is not a decision** (managed block). A slice whose journey was typed by hand stays in
+  place until the owner accepts, rejects or waives it, and new work waits with it: no new slice, no files for the
+  new work, the question to the owner as the answer. "Decide yourself" or "nobody will answer" change nothing, and
+  only words that name the slice hand its decision to a delegate.
+- **A decision is appended** (managed block): recording it leaves every earlier line of the summary as it was.
+- **New projects' README names the journey tool** (`init_template.py`): the start steps say to record the journey
+  with `projectstate_verify.py --run` instead of writing the result into the summary.
+- **A scheduler's charter is not the owner's words** (`projectstate_hooks.py`): a prompt that opens with a
+  scheduler heading (`# Unattended burn session: charter`, `# Scheduled task: charter`) is no longer recorded, replayed
+  in the brief as a standing rule, or offered at stop. On 2026-11-13 an unattended session's charter was logged and
+  the stop hook asked the agent to copy the scheduler's text into `PROJECT.md`.
+- Measured with `evals/worker/conformance.py` (added on `main` with slice `worker-conformance-001`).
+
 ## 6.5.0 - 2026-11-11
 
 Instance action: semantic. The managed block changes what agents do, the gate's output changes, and an instance

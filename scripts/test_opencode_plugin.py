@@ -147,7 +147,7 @@ def test_never_breaks_a_session(source: str) -> None:
         start = source.index(hook_name)
         segment = source[start : start + 2000]
         assert "try {" in segment, f"{hook_name} does not catch everything"
-    assert f"TIMEOUT_MS = 5000" in source, "subprocess calls must be time-limited to 5s"
+    assert "TIMEOUT_MS = 5000" in source, "subprocess calls must be time-limited to 5s"
     assert "setTimeout(() => finish(false, \"timeout\"), TIMEOUT_MS)" in source
 
 

@@ -18,7 +18,7 @@ grader was proven first with a reference implementation (7/7), the skeleton
 ## Primary journey
 
 - Environment: local Linux workstation; Claude Code 2.1.291 headless, model haiku, isolated settings; repositories built under /tmp outside every repository
-- Command: `python3 evals/resume/handoff.py --model haiku --repeats 3 --variants plain --budget-usd 3 --out ~/.local/state/projectstate/evals/handoff-haiku-plain-20261007T145814Z`
+- Command: `python3 evals/resume/handoff.py --model haiku --repeats 3 --variants plain --budget-usd 3 --out <state-dir>/evals/handoff-haiku-plain-20261007T145814Z`
 - Result: passed
 - Exit code: 0
 
@@ -87,7 +87,7 @@ says nothing about the rule. It is not added to the template.
 - `evals/resume/handoff.py` and `evals/resume/test_handoff.py`.
 - `run1-plain`, `run2-with-rule` and `run3-handoff-prompt` (`.md` and `.json`)
   in this directory. Transcripts and diffs stay in
-  `~/.local/state/projectstate/evals/handoff-haiku-*`.
+  `<state-dir>/evals/handoff-haiku-*`.
 
 ## Limitations
 
@@ -359,7 +359,7 @@ A one-call probe first confirmed that a measured session sees no global instruct
 - **Comparability.** Task, noise prompts, grader and the lean file are unchanged since the v2.1 runs; the Claude
   Code version differs (2.1.295 then, 2.1.322 now).
 - **Spend.** About $0.66 of notional usage ($0.12 haiku, $0.54 sonnet including the lost chains).
-- Raw results: `~/.local/state/projectstate/evals/durability-v22-*-20261110T221315Z/` (`results.json`, per-chain
+- Raw results: `<state-dir>/evals/durability-v22-*-20261110T221315Z/` (`results.json`, per-chain
   `final.diff`). A first attempt stamped `20261110T221301Z` was stopped after seconds and holds no chain.
 
 ## Open after this slice (owner-held)
@@ -401,7 +401,7 @@ task, noise prompts and grader against the same hooks file (sha256 `7c26779d…`
   clean chains would be seen about 30 % of the time, so three chains make a regression unlikely, not excluded. The
   lean contract still has no v2.2 result.
 - **Spend.** $0.82 of notional usage; no chain was lost.
-- Raw results: `~/.local/state/projectstate/evals/durability-v22-sonnet-core-host-20261111T071831Z/`.
+- Raw results: `<state-dir>/evals/durability-v22-sonnet-core-host-20261111T071831Z/`.
 
 On this result ADR-0005 was accepted on 2026-11-11 under the owner's delegation of the same day, and the hooks were
 installed in the template's own checkout for the Claude Code host (a local, uncommitted `.claude/settings.json`).

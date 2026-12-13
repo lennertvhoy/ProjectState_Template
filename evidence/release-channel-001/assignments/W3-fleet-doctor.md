@@ -15,11 +15,11 @@ TASK W3: read-only fleet doctor with an owner inbox.
 
 Allowed files: scripts/projectstate_fleet.py (new), scripts/test_fleet.py (new).
 
-Purpose: one command shows, for every repository under a root folder (default: the template repository's parent directory, which is ~/Projects), which ProjectState release it runs, whether its gate or managed contract drifted or was edited, how large its startup context is, and which decisions wait for the owner. It must never write inside any repository.
+Purpose: one command shows, for every repository under a root folder (default: the template repository's parent directory, e.g. <fleet-root>), which ProjectState release it runs, whether its gate or managed contract drifted or was edited, how large its startup context is, and which decisions wait for the owner. It must never write inside any repository.
 
 CLI: python3 scripts/projectstate_fleet.py [--root DIR] [--template DIR] [--out DIR] [--stdout] [--format md|json] [--today YYYY-MM-DD]
 - --template defaults to this repository; read releases/index.json and core/AGENTS.managed.md from it through scripts/projectstate_release.py. Import the gate module (sibling import of scripts/projectstate_gate.py) for parse_state and validate. Never run an instance's own gate or any instance code.
-- Default: write fleet.md and fleet.json atomically into --out (default ~/.local/state/projectstate), then print both paths and a one-line summary. --stdout prints one report (md by default, json with --format json) and writes nothing. Refuse (exit 2) an --out inside --root. --today overrides the date (for tests).
+- Default: write fleet.md and fleet.json atomically into --out (default <state-dir>), then print both paths and a one-line summary. --stdout prints one report (md by default, json with --format json) and writes nothing. Refuse (exit 2) an --out inside --root. --today overrides the date (for tests).
 
 Discovery: immediate children of --root that are real directories (skip symlinks and names starting with "." or "_"), sorted case-insensitively. Kind: v6 when STATE.yaml parses and its version equals the index state_schema; v6-invalid when STATE.yaml exists but does not; v5 when only PROJECT_STATE.yaml exists; other otherwise. Mark the template repository itself with role "template".
 
@@ -47,6 +47,6 @@ Markdown: title "ProjectState fleet"; one line with generation time, template re
 
 Tests (scripts/test_fleet.py), all in temporary directories with real `git init` repositories and a temporary template root (copy the real gate and helper modules; write a test index and managed block): current, behind and edited gates; missing gate; unmanaged, current and edited contracts; notice counting; awaiting-owner, blocked and expiring-risk inbox items; silent replacement detected without a record and not detected with one; uncommitted replacement; update-branch detection; v5 and other classification; symlinked child skipped; unparsable STATE.yaml reported without stopping the scan; --out inside --root refused; --stdout writes nothing. Prove no writes: hash every file (including .git/index and refs) under the fixture root before and after a default run.
 
-Finally run it once against the real ~/Projects with --stdout. Prove no writes there by comparing, before and after, every repository's `git status --porcelain` output and .git/index mtime plus the sha256 of each STATE.yaml and AGENTS.md. Report the summary counts, the number of inbox items per section, the runtime, and the no-write result. Do not paste the full report.
+Finally run it once against the real <fleet-root> with --stdout. Prove no writes there by comparing, before and after, every repository's `git status --porcelain` output and .git/index mtime plus the sha256 of each STATE.yaml and AGENTS.md. Report the summary counts, the number of inbox items per section, the runtime, and the no-write result. Do not paste the full report.
 
 Report (final message, under 450 words): branch and commit hashes; files changed; exact test commands with pass/fail counts; the real-fleet results above; any deviation and why; known limitations.

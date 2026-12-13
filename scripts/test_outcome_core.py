@@ -79,6 +79,7 @@ GOLDEN_EPOCH = "1791244800"  # 2026-10-06T00:00:00Z: pins the generated dates
 # legacy split. The managed block and the template-owned copies (the gate and the hardened policy) are compared with
 # the template's own files instead, so a release that changes them leaves these alone. A change here changes what
 # every new project receives: that is a release, not a test fix.
+# 6.5.1 changed README.md (the start steps name the journey tool): the two README digests below are 6.5.1's.
 GOLDEN_DIGESTS = {
     "new-core": {
         "AGENTS.md before the block": "57e2d4f15ba835b467abc51d2de1e23875350052667dafc3e1bd1c1318a32744",
@@ -86,7 +87,7 @@ GOLDEN_DIGESTS = {
         "PROJECT.md": "cfe5427f4c9d2293268bf6198bdfbe82ff78c6a563ca32f4c2c9e83c5a569cc9",
         "STATE.yaml": "d0f152b464f07df41c34e497405b0e8c6fbeb6c9ccd887d893977bfb36bacf8f",
         "evidence/bootstrap-001/summary.md": "634725f16b029802f8d784c44971e65a204bdc49deeff87704c63978db71529b",
-        "README.md": "2d74e36b177f34d9d9e8eff9cd5fcefd52d8c01c345bdc63705891c905e3a7d7",
+        "README.md": "09de5deb3e620b50a0c5d07f9227992764aaebfe5a33261806b89dcb8f9311be",
     },
     "new-hardened": {
         "AGENTS.md before the block": "d0e010988b3b9b8267a221c5b76f2da84e422ec6a9535935b6e417f7ab91cc05",
@@ -94,7 +95,7 @@ GOLDEN_DIGESTS = {
         "PROJECT.md": "cfe5427f4c9d2293268bf6198bdfbe82ff78c6a563ca32f4c2c9e83c5a569cc9",
         "STATE.yaml": "609cd2833069d103685b322c0d640233d05cea426f4ac2cb9822444fa3bfd6db",
         "evidence/bootstrap-001/summary.md": "634725f16b029802f8d784c44971e65a204bdc49deeff87704c63978db71529b",
-        "README.md": "a19781e1ef3911749efac5318a77704005e3945ca68a4e460df7cc462261492f",
+        "README.md": "dd4be001ed7e66fd758a7d447862f1ee4248b126911a8463ae5f625bc990c39a",
     },
     "adopt-core": {
         "AGENTS.md before the block": "57e2d4f15ba835b467abc51d2de1e23875350052667dafc3e1bd1c1318a32744",

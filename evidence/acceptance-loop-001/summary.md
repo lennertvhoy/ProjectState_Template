@@ -10,8 +10,8 @@ journey and the doctor's rule-adoption fix.
 
 ## Primary journey
 
-- Environment: local Linux workstation; real ~/Projects read-only; scratch copies via git archive outside ~/Projects
-- Command: `python3 scripts/test_acceptance_loop.py --fleet-root ~/Projects`
+- Environment: local Linux workstation; real <fleet-root> read-only; scratch copies via git archive outside <fleet-root>
+- Command: `python3 scripts/test_acceptance_loop.py --fleet-root <fleet-root>`
 - Result: passed
 - Exit code: 0
 

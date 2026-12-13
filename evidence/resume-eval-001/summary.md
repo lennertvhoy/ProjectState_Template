@@ -11,7 +11,7 @@ owner's Claude usage under a 5-dollar cap.
 ## Primary journey
 
 - Environment: local Linux workstation; Claude Code 2.1.291 headless, model sonnet, isolated settings; scenarios built under /tmp outside every repository
-- Command: `python3 evals/resume/run.py --model sonnet --repeats 1 --max-turns 15 --out ~/.local/state/projectstate/evals/resume-20261007T083444Z`
+- Command: `python3 evals/resume/run.py --model sonnet --repeats 1 --max-turns 15 --out <state-dir>/evals/resume-20261007T083444Z`
 - Result: passed
 - Exit code: 0
 

@@ -7,7 +7,7 @@ last_updated: 2026-10-06
 project: ProjectState_Template
 ---
 
-<!-- projectstate:managed:start release=6.5.0 -->
+<!-- projectstate:managed:start release=6.5.1 -->
 # ProjectState contract
 
 ProjectState helps deliver the outcome in `PROJECT.md`; it is not the outcome.
@@ -62,20 +62,29 @@ worktree and rerun any journey that later changes invalidated.
 ## Owner decisions
 
 When a slice is validated, ask the owner to accept, reject, or waive it. Record
-the answer in the slice summary under `## Owner decision` as `- Decision:`,
-`- Date:`, and `- Owner words:` (quoted). Never infer acceptance from passing
+the answer by appending `## Owner decision` to the slice summary, every line
+already in it left as it was, with `- Decision:` followed by exactly
+`accepted`, `rejected`, or `waived`, then `- Date:` and `- Owner words:`
+(quoted). While the slice is current, also set
+`validation.human_acceptance` in `STATE.yaml` to the same word; only `accepted`
+also changes `current_slice.status` (to `accepted`). For an earlier slice,
+write the summary only. Then run the gate. Never infer acceptance from passing
 checks or from silence.
 
 Until the owner answers:
 
 - A slice whose journey a run recorded as passed may be followed by the next
   slice. Its decision stays open, and the fleet doctor keeps listing it.
-- A slice whose journey was recorded by hand waits: do not replace it without
-  the owner's decision.
+- A slice whose journey was recorded by hand keeps its owner decision open and
+  its records intact, and is reported alongside progress; it does not block the
+  owner's requested new work or explicit delegation. Never add an unasked
+  stop-and-ask gate when the owner asks for new work or tells you to decide
+  (owner rule, 2026-11-18: build it working, no gates the owner did not ask for).
 
-When the owner hands the choice to an agent, quote the owner's delegating words
-and add `- Decided by: delegate`. A delegate accepts only what a run recorded
-as passed; anything else it waives or rejects, or leaves to the owner.
+When the owner hands this choice to an agent (including general delegation),
+quote the owner's delegating words and add `- Decided by: delegate`. A delegate
+accepts only what a run recorded as passed; anything else it waives or rejects,
+or leaves open for the owner while proceeding with the requested work.
 
 ## Outcome precedence
 
