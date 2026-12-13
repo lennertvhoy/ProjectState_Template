@@ -1,8 +1,7 @@
 # ProjectState Architecture
 
 ProjectState is the software-delivery member of the State template suite alongside
-[StudyState_Template](https://github.com/lennertvhoy/StudyState_Template) and
-[cognitionstate-template](https://github.com/lennertvhoy/cognitionstate-template).
+[StudyState_Template](https://github.com/lennertvhoy/StudyState_Template).
 
 ## Authoritative Files
 

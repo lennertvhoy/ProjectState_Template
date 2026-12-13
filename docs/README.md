@@ -10,6 +10,7 @@ repository root `README.md`. The current outcome, slice, and proof live in
 - `WORKFLOW_FOR_BEGINNERS.md` - the outcome-first workflow on one page
 - `WORKED_EXAMPLE.md` - a runnable lesson: a packaged product fails, is handed off, and recovers
 - `UPGRADING.md` - updating a v6 project to the current release, and migrating a v5 project
+- `MAINTAINER_GUIDE.md` - gate exit codes, owner decisions, fleet doctor, journey receipts, hooks internals, and template releases
 - `adr/` - architecture decision records; accepted ADRs are history
 - `benchmarks/PROJECTSTATE_BENCHMARK_SPEC.md` - the controlled benchmark specification (a specification only)
 
