@@ -69,7 +69,8 @@ python3 /path/to/ProjectState_Template/scripts/projectstate_hooks.py install --r
 The hooks record each owner prompt to a local, gitignored log and re-inject the
 owner's earlier words at session start. The measurements are in
 `evidence/handoff-eval-001/summary.md` ("Follow-up 2") and the README section
-"What the evidence shows". The v2.2 hooks in this release were not measured.
+"Host hooks and measured results". The v2.2 hooks in this release were not yet
+measured at 6.4.0 release time (measured later in 6.5.0).
 
 ## Release 6.3.0: managed contract and mechanical updates
 

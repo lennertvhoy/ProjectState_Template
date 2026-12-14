@@ -5,9 +5,9 @@ ProjectState is the software-delivery member of the State template suite alongsi
 
 ## Authoritative Files
 
-- `PROJECT.md` — human-owned user, outcome, scope, non-goals, and durable constraints.
-- `STATE.yaml` — single active slice (`current_slice`), acceptance criteria, primary journey, `validation`, `blockers`, `risks`, and `next_action`.
-- `AGENTS.md` — one template-managed contract block (`core/AGENTS.managed.md` between `projectstate:managed` markers) plus project-owned `## Local rules` and `## Owner directives`.
+- `PROJECT.md`: human-owned user, outcome, scope, non-goals, and durable constraints.
+- `STATE.yaml`: single active slice (`current_slice`), acceptance criteria, primary journey, `validation`, `blockers`, `risks`, and `next_action`.
+- `AGENTS.md`: one template-managed contract block (`core/AGENTS.managed.md` between `projectstate:managed` markers) plus project-owned `## Local rules` and `## Owner directives`.
 
 ## Derived State
 

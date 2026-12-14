@@ -11,7 +11,7 @@ All notable ProjectState template changes are tracked here.
 > `PROJECTSTATE_ASSETS.json` left main with the legacy split (see 6.4.0) and
 > are at tag `v5-final`.
 
-## 6.5.1 - unreleased (draft)
+## 6.5.1 - 2026-12-13
 
 Instance action: mechanical. `projectstate_update.py` writes the gate (its release line) and the managed block; the
 `STATE.yaml` schema, the journey tool and the gate's exit codes are unchanged.

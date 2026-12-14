@@ -2,6 +2,13 @@
 
 ## 1. Generate or adopt
 
+Clone the template repository first (requires Python 3.11+ and Git):
+
+```bash
+git clone https://github.com/lennertvhoy/ProjectState_Template.git
+cd ProjectState_Template
+```
+
 New project:
 
 ```bash
@@ -20,7 +27,7 @@ The default profile is `core`. Adoption preserves the existing product README.
 
 ## 2. Confirm the project contract
 
-Open `PROJECT.md`. Replace the honest placeholders with:
+Switch into your generated or adopted project directory (`cd /path/to/your-project`) and open `PROJECT.md`. Replace the honest placeholders with:
 
 - the primary user;
 - one observable outcome;
@@ -48,15 +55,15 @@ packaging or architecture assumption is cheap to change.
 
 ## 4. Record bounded evidence
 
-Put the exact command and environment in `STATE.yaml`, then let the journey
-tool run it and record what happened:
+Put the exact command and environment in `STATE.yaml`, then run the journey tool from inside your project directory so it executes the command and records what happened:
 
 ```bash
+cd /path/to/your-project
 python3 scripts/projectstate_verify.py --run
 ```
 
 It writes the result and exit code into `STATE.yaml` and
-`evidence/bootstrap-001/summary.md`, and marks the slice `validated` when the
+`evidence/bootstrap-001/summary.md` (`bootstrap-001` is the default starter task ID created by `init_template.py`), and marks the slice `validated` when the
 journey passes. Do not type a result by hand. Only a journey that cannot be a
 command (it needs a person's eyes) is recorded by hand, with the reason under
 `## Limitations`. Artifacts and limitations are yours to fill in.

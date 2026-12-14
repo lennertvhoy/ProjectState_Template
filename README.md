@@ -23,6 +23,15 @@ human-owned outcome  ---> one current slice
 
 ## Five-minute quickstart
 
+**Requirements:** Python 3.11+ and Git.
+
+Clone the template repository first:
+
+```bash
+git clone https://github.com/lennertvhoy/ProjectState_Template.git
+cd ProjectState_Template
+```
+
 Start a new repository (`--target` must be an absolute path without `..`):
 
 ```bash
@@ -36,9 +45,10 @@ python3 scripts/init_template.py adopt --name "Your Project" --target /path/to/y
 python3 scripts/init_template.py adopt --name "Your Project" --target /path/to/your-project
 ```
 
-Confirm the user and outcome in `PROJECT.md`, define one current slice and primary journey command in `STATE.yaml`, let the verification tool run the journey and record the result, and run the read-only gate:
+Switch into your project directory, confirm the user and outcome in `PROJECT.md`, define one current slice and primary journey command in `STATE.yaml`, let the verification tool run the journey and record the result, and run the read-only gate:
 
 ```bash
+cd /path/to/your-project
 python3 scripts/projectstate_verify.py --run
 python3 scripts/projectstate_gate.py
 ```
@@ -70,16 +80,16 @@ Rules written in `AGENTS.md` alone do not stop coding agents from losing constra
 python3 scripts/projectstate_hooks.py install --root ../your-project --host all   # add --dry-run to preview
 ```
 
-Measured across repeated multi-session chains with 30 distracting prompts between the owner's chat-only constraints and the session that needed them ([`evidence/handoff-eval-001/summary.md`](evidence/handoff-eval-001/summary.md) and [`evidence/proof-by-run-001/summary.md`](evidence/proof-by-run-001/summary.md)):
+Measured across repeated multi-session coding runs where the owner gave formatting and overwrite rules only in chat, followed by 30 unrelated prompts before a fresh session had to build a small CLI graded against 8 hidden acceptance checks ([`evidence/handoff-eval-001/summary.md`](evidence/handoff-eval-001/summary.md) and [`evidence/proof-by-run-001/summary.md`](evidence/proof-by-run-001/summary.md)):
 
 | Setup | Chat-only constraints kept | Constraints filed to repo | Notes |
 | --- | --- | --- | --- |
-| Plain repo (no core, no hooks) | 0/3 (Haiku & Sonnet) | 0/3 | Sonnet claimed done while a hidden check failed (3/3) |
-| Core files only (no hooks) | 0/3 (Haiku & Sonnet) | 0/3 | Stopped false "done" on Sonnet (0/3), not Haiku (3/3) |
-| Host hooks v2.0 (with or without core) | 3/3 (Haiku & Sonnet) | 3/3 | One defective lean wording cell scored 2/3 |
-| v6.5.0 core + tool-recorded journey + v2.2 hooks | 6/6 (Haiku & Sonnet) | 6/6 | All 8 checks passed; every session recorded its run via tool |
+| Plain repo (no ProjectState files, no hooks) | 0/3 (Haiku & Sonnet) | 0/3 | Sonnet reported done while a hidden check still failed (3/3) |
+| ProjectState core files only (no hooks) | 0/3 (Haiku & Sonnet) | 0/3 | Stopped false "done" claims on Sonnet (0/3), not on Haiku (3/3) |
+| Earlier host hooks (with or without core files) | 3/3 (Haiku & Sonnet) | 3/3 | One experimental shortened-contract prompt variant scored 2/3 due to a wording bug |
+| Current v6.5.0 core + tool-recorded journey + current host hooks | 6/6 (Haiku & Sonnet) | 6/6 | All 8 hidden acceptance checks passed in every run; every session recorded its journey via the script |
 
-Limits: measured on one task in headless Claude Code (`n=3` per cell in the main hook comparison, `n=6` per model in the v6.5.0 run) on Haiku and Sonnet only. Full tables and cost figures are in the evidence summaries.
+Limits: measured on one task in headless Claude Code (`n=3` runs per setup in the initial hook comparison, `n=6` runs per model in the v6.5.0 run) on Haiku and Sonnet only. Full tables and cost figures are in the evidence summaries.
 
 ## Further reading
 
@@ -90,4 +100,4 @@ Limits: measured on one task in headless Claude Code (`n=3` per cell in the main
 
 ## License
 
-ProjectState Template is released under the [ProjectState Free Use License - Teaching Rights Reserved](LICENSE). It is free of charge for personal and commercial use, and permits use, copying, modification, redistribution, sublicensing, and sale provided the copyright and license notices remain intact. Teaching, training, coaching, courses, workshops, and tutorials built on the software or the ProjectState workflow require prior written permission from the copyright holder, so this project is source-available rather than OSI-approved open source. See [LICENSE_FAQ.md](LICENSE_FAQ.md) for a plain-language summary; [LICENSE](LICENSE) is authoritative.
+**Source-available (teaching rights reserved; not OSI open source).** ProjectState Template is released under the [ProjectState Free Use License - Teaching Rights Reserved](LICENSE). It is free of charge for personal and commercial use, and permits use, copying, modification, redistribution, sublicensing, and sale provided the copyright and license notices remain intact. Teaching, training, coaching, courses, workshops, and tutorials built on the software or the ProjectState workflow require prior written permission from the copyright holder. See [LICENSE_FAQ.md](LICENSE_FAQ.md) for a plain-language summary; [LICENSE](LICENSE) is authoritative.
