@@ -95,9 +95,17 @@ In a separate set of cloud runs, code passed the visible tests but failed hidden
 
 ## Further reading
 
+- [Read Field Note #02 on the harness and template A/B experiments](https://lennertvhoy.github.io/field-notes/harness-benchmark/) (English walkthrough with audio companion).
 - [Read the Dutch account of the experiments](https://lennertvhoy.github.io/harness-benchmark/) [NL].
 - [Explore the coding tasks and hidden tests](https://github.com/lennertvhoy/stateport-scaffolding-bench) or see how [StatePort](https://lennertvhoy.github.io/StatePort-Site/) isolates agent runs and lets you review edits.
 - [Walk through a ProjectState workflow](https://lennertvhoy.github.io/Lenny_Guides/workflows/projectstate/) and see how to verify a run independently.
+
+Sibling A/B-tested templates in the same plain-file family:
+
+- [StudyState_Template](https://github.com/lennertvhoy/StudyState_Template): spaced-repetition study and exam preparation using FSRS-5 (an open spaced-repetition algorithm).
+- [RunbookState_Template](https://github.com/lennertvhoy/RunbookState_Template): operational runbooks, freeze locks, and change-safety gates.
+- [CourseState_Template](https://github.com/lennertvhoy/CourseState_Template): IT courses, rubrics, and hands-on coding labs with starter leak checks.
+- [ResearchState_Template](https://github.com/lennertvhoy/ResearchState_Template): reproducible benchmarks, SHA-256 preregistration locks, and case-level regression checks.
 
 For maintenance, see the [maintainer guide](docs/MAINTAINER_GUIDE.md), [upgrade instructions](docs/UPGRADING.md), [contribution guide](CONTRIBUTING.md), [security policy](SECURITY.md) and [code of conduct](CODE_OF_CONDUCT.md).
 
