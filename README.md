@@ -91,9 +91,24 @@ Measured across repeated multi-session coding runs where the owner gave formatti
 
 Limits: measured on one task in headless Claude Code (`n=3` runs per setup in the initial hook comparison, `n=6` runs per model in the v6.5.0 run) on Haiku and Sonnet only. Full tables and cost figures are in the evidence summaries.
 
+## Live empirical benchmark (316 trials across 11 models)
+
+ProjectState's compact contract design was tested in the open [stateport-scaffolding-bench](https://github.com/lennertvhoy/stateport-scaffolding-bench) benchmark: **316 live GUI trials across 11 models** (7 cloud models on interactive sessions and 4 local quantized 7B checkpoints on single-prompt repair loops, analyzed separately), executed inside [StatePort](https://lennertvhoy.github.io/StatePort-Site/) (an early-alpha local runtime that sandboxes coding agents and stages diffs for review) and graded against independent hidden tests outside the agent workspace.
+
+- **Prose vs. capability crossover (`C2`):** Heavy v5 process prose (`H2_v5`) degraded non-frontier cloud models relative to frontier models by `-2.29 pp` (`95% CI [-3.60, -0.56]`, Holm-adjusted `p_Holm = 0.0344`, `n = 20`). Moving to compact executable gates (`H3_v65`) eliminated that crossover (`+0.0 pp`).
+- **Visible smoke tests miss hidden defects (`E4`):** Across valid cloud runs, `26.1%` (`36/138`) passed all visible smoke tests while failing hidden acceptance checks (`4.8%` on ProjectState tasks, `91.2%` on StudyState tasks).
+- **Round 1 A/B contract promotion (`PROMOTE`, holdout-verified):** Trimming `AGENTS.md` prose by `~86%` (`6,512 B` / `132` lines down to `882 B` / `28` lines in the benchmark treatment; `core/AGENTS.managed.md` here trimmed from `5,970 B` / `112` lines to `1,133 B` / `19` lines) while keeping both executable verifiers (`scripts/projectstate_verify.py` and `scripts/projectstate_gate.py`) intact preserved `100%` hidden correctness (`0%` green lies) and lowered composite human-value loss `L(T)` from `0.0444` to `0.0254` (`ΔL = -0.0190` combined; `ΔL = -0.0342` holdout). Detailed human guidance moved to [docs/CONTRACT_REFERENCE.md](docs/CONTRACT_REFERENCE.md) outside the mandatory agent read order.
+
+Limits: the benchmark grades bounded single-session Python tasks and does not measure multi-week team handoffs.
+
 ## Further reading
 
-- **[ProjectState v6 in Lenny Guides](https://lennertvhoy.github.io/Lenny_Guides/workflows/projectstate/)**: measured evaluations, hook design, and why external journey receipts beat self-reported status.
+- **[StatePort Empirical Benchmark v1.0 (Paper)](https://lennertvhoy.github.io/StatePort-Site/papers/stateport-empirical-benchmark-v1.0.html)**: full statistical methodology, model breakdown, and Round 1 A/B results.
+- **[Harness Benchmark Essay [NL]](https://lennertvhoy.github.io/harness-benchmark/)**: Dutch empirical essay covering the 316 trials and 10 tested developer assumptions.
+- **[stateport-scaffolding-bench](https://github.com/lennertvhoy/stateport-scaffolding-bench)**: raw JSONL telemetry, task fixtures, hidden graders, and reproduction scripts.
+- **[StatePort (early alpha)](https://lennertvhoy.github.io/StatePort-Site/)**: local-first sandboxed runtime and diff-review workbench used to run the benchmark.
+- **[ProjectState v6 in Lenny Guides](https://lennertvhoy.github.io/Lenny_Guides/workflows/projectstate/)**: hook evaluations and why external journey receipts beat self-reported status.
+- **[Contract Reference](docs/CONTRACT_REFERENCE.md)**: full human reference for owner decisions, hand-recorded journeys, outcome precedence, simplification, and risk stop-lines.
 - **[Maintainer Guide](docs/MAINTAINER_GUIDE.md)**: gate exit codes, owner decision recording, two-strike simplification, risk stop-lines, `hardened` profile, fleet doctor, external journey receipts, updates, optional workflows, and template release steps.
 - **[Upgrading Guide](docs/UPGRADING.md)**: mechanical updates for v6 projects and migration notes from v5 (`v5-final` tag).
 - **Community**: contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).

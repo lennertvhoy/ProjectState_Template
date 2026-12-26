@@ -11,12 +11,23 @@ All notable ProjectState template changes are tracked here.
 > `PROJECTSTATE_ASSETS.json` left main with the legacy split (see 6.4.0) and
 > are at tag `v5-final`.
 
-## 6.5.1 - 2026-12-13
+## 6.5.1 - 2026-12-26
 
 Instance action: mechanical. `projectstate_update.py` writes the gate (its release line) and the managed block; the
 `STATE.yaml` schema, the journey tool and the gate's exit codes are unchanged.
 
-- **An owner decision recorded by hand is one the gate accepts** (managed block). The contract told agents to
+- **Compact managed contract promoted from live Round 1 A/B benchmark** (`core/AGENTS.managed.md`, `AGENTS.md`,
+  `docs/CONTRACT_REFERENCE.md`). Compressed `core/AGENTS.managed.md` from `112` lines (`5,970` bytes) to `19` lines
+  (`1,133` bytes, `-81.0%`) into the three-section structure (`Read order`, `Executable verifiers`, `Fail-closed
+  boundaries`) promoted by the holdout-verified Round 1 A/B experiment in `stateport-scaffolding-bench`
+  (`H3_v65__strip_prose_keep_verifiers`: `100%` hidden correctness, `ΔL = -0.0190` combined, `-0.0342` holdout). Moved
+  the detailed human maintainer guidance into `docs/CONTRACT_REFERENCE.md` outside the mandatory agent read order while
+  keeping both executable verifiers (`scripts/projectstate_verify.py` and `scripts/projectstate_gate.py`) and all
+  required contract markers intact.
+- **Empirical benchmark documentation** (`README.md`). Added the locked 316-trial / 11-model benchmark findings (`C2`
+  crossover `p_Holm = 0.0344`, Round 1 A/B promotion) and links to the English technical paper, Dutch empirical essay,
+  open benchmark repository, and active StatePort early-alpha site.
+- **An owner decision recorded by hand is one the gate accepts** (managed block / `docs/CONTRACT_REFERENCE.md`). The contract told agents to
   record the decision in the slice summary only; the gate also requires `validation.human_acceptance` and, for an
   acceptance, `current_slice.status`. The block now names both and says to run the gate afterwards.
 - **Hand-recorded slices stay open without blocking new work** (managed block). A slice whose journey was recorded by

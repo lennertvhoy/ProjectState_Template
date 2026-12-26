@@ -86,7 +86,7 @@
       "gate_sha256": null,
       "contract_sha256": null,
       "instance_action": "mechanical",
-      "summary": "The contract says that a recorded owner decision also sets STATE.yaml, that a decision is appended, and that hand-recorded slices stay open without blocking requested work; opt-in host hooks ignore a scheduler's charter; gate adds non-blocking verified_at_commit warnings alongside fleet worktree checks and the hygiene scanner.",
+      "summary": "Compresses core/AGENTS.managed.md to the A/B Round 1 winning compact structure (Read order, Executable verifiers, Fail-closed boundaries) and moves long-form maintainer rules to docs/CONTRACT_REFERENCE.md; clarifies owner-decision and hand-recorded slice rules; opt-in host hooks ignore a scheduler's charter; gate adds non-blocking verified_at_commit warnings alongside fleet worktree checks and the hygiene scanner.",
       "hooks_sha256": null,
       "opencode_plugin_sha256": null,
       "verify_sha256": null

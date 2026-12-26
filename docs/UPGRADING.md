@@ -2,14 +2,23 @@
 
 Current template version: `projectstate-template-v6`
 
-## Release 6.5.1: decisions the gate accepts
+## Release 6.5.1: compact managed contract and decisions the gate accepts
 
 Release 6.5.1 is `mechanical`: update an instance with the steps under "Update
 an instance" below, branch `projectstate/release-6.5.1`. The update writes the
-gate (only its release line changed) and the managed block. `STATE.yaml`, the
-journey tool and the gate's exit codes do not change.
+gate (only its release line changed) and the compact managed block. `STATE.yaml`,
+the journey tool and the gate's exit codes do not change.
 
-The contract now says what the gate already checked: an owner decision recorded
+The managed contract in `core/AGENTS.managed.md` is now compressed from 112 lines
+(5,970 bytes) to 19 lines (1,133 bytes) following the holdout-verified Round 1 A/B
+promotion in [stateport-scaffolding-bench](https://github.com/lennertvhoy/stateport-scaffolding-bench)
+(Read order, Executable verifiers, Fail-closed boundaries), while keeping both
+`scripts/projectstate_verify.py` and `scripts/projectstate_gate.py` unchanged.
+The long-form maintainer rules for owner decisions, hand-recorded journeys,
+outcome precedence, simplification, and risk stop-lines now live in
+`docs/CONTRACT_REFERENCE.md` outside the mandatory agent read order.
+
+The contract rules also clarify what the gate already checked: an owner decision recorded
 on the current slice also sets `validation.human_acceptance` (and, for an
 acceptance, `current_slice.status: accepted`), and the agent runs the gate
 afterwards. It also clarifies that a decision is appended to the summary without
