@@ -6,7 +6,7 @@ This guide covers the internals, governance mechanics, release pipeline, fleet r
 
 `AGENTS.md` contains one template-managed block followed by project-owned text. The managed block sits between `<!-- projectstate:managed:start release=X.Y.Z -->` and `<!-- projectstate:managed:end -->`, sourced from `core/AGENTS.managed.md`.
 
-It defines the shared rules that stay identical across projects: read order, authority, workflow, owner decisions, outcome precedence, simplification and risk handling, and boundaries. Do not edit the managed block inside a downstream project; change `core/AGENTS.managed.md` in the template repository and roll it out with `scripts/projectstate_update.py`.
+The block tells agents what to read, how to run the checks and when to stop. The [contract reference](CONTRACT_REFERENCE.md) explains owner decisions and risk handling. To change the block, edit `core/AGENTS.managed.md` in the template repository and roll it out with `scripts/projectstate_update.py`.
 
 Everything after `<!-- projectstate:managed:end -->` belongs to the project. Generated files start with `## Local rules` (domain rules, commands, safety limits) and `## Owner directives` (standing, dated instructions from the owner, such as `- 2026-10-06, until 2026-12-31: no new dependencies.`).
 
@@ -105,7 +105,7 @@ Template changes reach downstream projects through a release index, a read-only 
 
 ### Release identity
 
-`releases/index.json` lists every release with its date, tag, the SHA-256 of its gate and managed block, a one-line summary, and the required instance action: `none`, `mechanical` (handled by `projectstate_update.py`), or `semantic` (requires a human merge). The block hash is `null` for releases predating the managed block.
+`releases/index.json` lists every release with its date, tag, checksums for the gate, managed instructions, host hooks, OpenCode plugin and journey recorder when present, and a one-line summary. Each release specifies an instance action of `none`, `mechanical` (handled by `projectstate_update.py`), or `semantic` (requires a human merge). The block hash is `null` for releases predating the managed block.
 
 - `python3 scripts/projectstate_release.py check` compares the index against the gate, managed block, and local release tags, exiting `2` on any mismatch. Released entries are frozen.
 - `python3 scripts/projectstate_release.py cut --date YYYY-MM-DD` populates a draft entry's hashes and marks it released without creating a Git tag.
@@ -143,7 +143,7 @@ python3 scripts/projectstate_update.py --target ../your-project          # dry r
 python3 scripts/projectstate_update.py --target ../your-project --apply
 ```
 
-The updater replaces only the vendored gate and the managed block in `AGENTS.md`. It never touches `PROJECT.md`, `STATE.yaml`, `evidence/`, or project-owned sections of `AGENTS.md`. See [UPGRADING.md](UPGRADING.md) for report details and refusal flags.
+The updater manages the gate, journey recorder and shared block in `AGENTS.md`. It never touches `PROJECT.md`, `STATE.yaml`, `evidence/`, or project-owned sections of `AGENTS.md`. See [UPGRADING.md](UPGRADING.md) for report details and refusal flags.
 
 ## Host hooks details and evaluation notes
 
@@ -195,9 +195,9 @@ Start with `core/AGENTS.managed.md`, `releases/index.json`, `scripts/init_templa
 
 Any change to the gate or managed block is a release:
 
-1. Append a draft entry to `releases/index.json`, and update `latest` plus `RELEASE` in `scripts/projectstate_gate.py` to match.
-2. Make the change and run `python3 scripts/projectstate_release.py check` (passes on a draft and prints the hashes `cut` will record).
-3. Run `python3 scripts/projectstate_release.py cut --date YYYY-MM-DD`, commit `releases/index.json`, and create the Git tag manually. Both CI jobs run `check`.
+1. Append a draft entry to `releases/index.json`, and set `latest`, `RELEASE` in `scripts/projectstate_gate.py` and `project.version` in `pyproject.toml` to the same release number.
+2. Regenerate the shared block in `AGENTS.md` from `core/AGENTS.managed.md` with `render_managed_block` in `scripts/projectstate_release.py`. Run `python3 scripts/projectstate_release.py check` (passes on a draft and prints the hashes `cut` will record).
+3. Run `python3 scripts/projectstate_release.py cut --date YYYY-MM-DD`, check the resulting index and commit the release files. Create an annotated tag for that commit and run `python3 scripts/projectstate_release.py check` again to verify its hashes.
 
 Run the focused core journey first, then the full test suite:
 

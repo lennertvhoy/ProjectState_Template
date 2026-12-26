@@ -1,32 +1,24 @@
 # Upgrading ProjectState
 
-Current template version: `projectstate-template-v6`
+## Release 6.5.2
 
-## Release 6.5.1: compact managed contract and decisions the gate accepts
+A project on 6.5.1 can use the [mechanical update](#update-an-instance)
+below. The updater replaces the shared instructions in `AGENTS.md` and the
+release number in `scripts/projectstate_gate.py`. From 6.5.1, the gate logic
+and journey recorder stay the same. Your local rules, state and evidence stay
+in place.
 
-Release 6.5.1 is `mechanical`: update an instance with the steps under "Update
-an instance" below, branch `projectstate/release-6.5.1`. The update writes the
-gate (only its release line changed) and the compact managed block. `STATE.yaml`,
-the journey tool and the gate's exit codes do not change.
+The [contract reference](CONTRACT_REFERENCE.md) explains how to record
+owner decisions, handle a failed journey and review risks. Agents only need
+the 19-line shared block at startup alongside the project files.
 
-The managed contract in `core/AGENTS.managed.md` is now compressed from 112 lines
-(5,970 bytes) to 19 lines (1,133 bytes) following the holdout-verified Round 1 A/B
-promotion in [stateport-scaffolding-bench](https://github.com/lennertvhoy/stateport-scaffolding-bench)
-(Read order, Executable verifiers, Fail-closed boundaries), while keeping both
-`scripts/projectstate_verify.py` and `scripts/projectstate_gate.py` unchanged.
-The long-form maintainer rules for owner decisions, hand-recorded journeys,
-outcome precedence, simplification, and risk stop-lines now live in
-`docs/CONTRACT_REFERENCE.md` outside the mandatory agent read order.
+## Release 6.5.1
 
-The contract rules also clarify what the gate already checked: an owner decision recorded
-on the current slice also sets `validation.human_acceptance` (and, for an
-acceptance, `current_slice.status: accepted`), and the agent runs the gate
-afterwards. It also clarifies that a decision is appended to the summary without
-altering earlier lines, and that a hand-recorded slice keeps its owner decision
-open and its records intact without blocking requested new work or explicit
-delegation. Measured on `evals/worker/conformance.py`: without the first
-sentence, a model that followed the contract to the letter left records the gate
-calls invalid in 3 of 3 runs.
+The original `v6.5.1` tag contains 112 lines of shared instructions. A later
+checkout of the main branch used the same version marker for the short block.
+The updater recognises both versions. If you already have the short block, it
+updates the marker and gate without changing the instructions. Preview the
+update and check the report before applying it.
 
 ## Release 6.5.0: proof by run
 
@@ -100,40 +92,39 @@ release before updating. It updates only instances whose `STATE.yaml` declares
 `projectstate-template-v6`; a v5 repository needs the semantic migration further
 down, and the template repository itself is refused.
 
-### Update an instance
+## Update an instance
 
-1. Start from a clean checkout on a private branch, or in a separate worktree
-   if the checkout has other uncommitted work:
+1. In your project, start a branch from a clean checkout. Use a separate
+   worktree if your checkout contains uncommitted work.
 
    ```bash
-   git switch -c projectstate/release-6.3.0
+   git switch -c projectstate/release-6.5.2
    ```
 
-2. Run the dry run. It writes nothing (adjust the path to your template checkout):
+2. Preview the changes from the project directory. These commands assume the template checkout sits next to your project.
 
    ```bash
-   python3 /path/to/ProjectState_Template/scripts/projectstate_update.py --target .
+   python3 ../ProjectState_Template/scripts/projectstate_update.py --target .
    ```
 
 3. Read the report, as described below, and resolve anything it refuses.
-4. Apply the update:
+4. Apply the update after checking the proposed changes.
 
    ```bash
-   python3 /path/to/ProjectState_Template/scripts/projectstate_update.py --target . --apply
+   python3 ../ProjectState_Template/scripts/projectstate_update.py --target . --apply
    ```
 
-5. Rerun the project's primary journey and `python3 scripts/projectstate_gate.py`,
-   read `git diff`, and commit `AGENTS.md` and the gate together. The command
-   never commits and never creates branches.
-6. Merge the branch (`git merge --ff-only projectstate/release-6.3.0`). The fleet
-   doctor lists a local `projectstate/release-<release>` branch that HEAD does not
-   contain under "Ready to merge", with this command. Undoing the update means
-   dropping the branch, because only three files changed.
+5. Rerun the project's primary journey and `python3 scripts/projectstate_gate.py`.
+   Check `git diff` and commit the files the updater changed. It never commits
+   or creates branches.
+6. Switch back to your original branch with `git switch -`. Merge the reviewed
+   update with `git merge --ff-only projectstate/release-6.5.2`.
 
 ### Read the report
 
-The report has one line group for the gate and one for `AGENTS.md`:
+The report covers the gate, journey recorder and shared instructions.
 
+- `Journey tool scripts/projectstate_verify.py` stays unchanged from 6.5.1.
 - `Gate scripts/projectstate_gate.py`: `replace` (the file is a released gate),
   `install` (it was missing), `none` (already current), or `replace_edited`.
 - `Contract AGENTS.md`: `convert` (the first time: no managed block yet),

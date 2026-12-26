@@ -1,6 +1,8 @@
 # ProjectState Template
 
-Coding agents routinely forget constraints mid-session and report "done" after passing unit tests even when the real product is still broken. **ProjectState (`projectstate-template-v6`) keeps one human-owned goal, one active slice, and tool-observed run evidence in four plain repository files so a failed user journey always outranks passing secondary checks.**
+ProjectState gives you and your coding agent a shared record of what should work, what you tried and what happened. Pick one task a user needs to complete. If that task fails, passing unit tests cannot mark the work as validated.
+
+[Version 6.5.2](docs/UPGRADING.md) uses four plain files and two Python scripts. You need Git and Python 3.11 through 3.14. The examples use Bash on Linux or macOS. The core scripts use only the Python standard library and need no hosted account.
 
 ```text
 PROJECT.md                 STATE.yaml
@@ -23,41 +25,33 @@ human-owned outcome  ---> one current slice
 
 ## Five-minute quickstart
 
-**Requirements:** Python 3.11+ and Git.
-
-Clone the template repository first:
+Run these commands from the directory where you want to keep your projects. They create `your-project` next to the template checkout. If your project already exists, skip the last line and follow the adoption steps below.
 
 ```bash
 git clone https://github.com/lennertvhoy/ProjectState_Template.git
 cd ProjectState_Template
+project="$(dirname "$PWD")/your-project"
+python3 scripts/init_template.py new --name "Your Project" --target "$project"
 ```
 
-Start a new repository (`--target` must be an absolute path without `..`):
+For an existing `your-project` directory, preview adoption and then apply it. Your existing `README.md` stays in place.
 
 ```bash
-python3 scripts/init_template.py new --name "Your Project" --target /path/to/your-project
+python3 scripts/init_template.py adopt --name "Your Project" --target "$project" --dry-run
+python3 scripts/init_template.py adopt --name "Your Project" --target "$project"
 ```
 
-Or adopt an existing repository without overwriting its `README.md`:
+In `your-project/PROJECT.md`, describe the user and the result they need. In `STATE.yaml`, define one piece of work (a “slice”) and the command that tests it (the “primary journey”). Review the command before running it. The first script records what happens and the second checks that record.
 
 ```bash
-python3 scripts/init_template.py adopt --name "Your Project" --target /path/to/your-project --dry-run
-python3 scripts/init_template.py adopt --name "Your Project" --target /path/to/your-project
-```
-
-Switch into your project directory, confirm the user and outcome in `PROJECT.md`, define one current slice and primary journey command in `STATE.yaml`, let the verification tool run the journey and record the result, and run the read-only gate:
-
-```bash
-cd /path/to/your-project
+cd "$project"
 python3 scripts/projectstate_verify.py --run
 python3 scripts/projectstate_gate.py
 ```
 
 The first gate run is expected to fail (`OUTCOME NOT VALIDATED`) until placeholders are replaced and the real journey passes.
 
-- **[Five-Minute Setup Guide](docs/GETTING_STARTED_5_MIN.md)**: step-by-step first run for new and adopted repos.
-- **[Outcome-First Workflow for Beginners](docs/WORKFLOW_FOR_BEGINNERS.md)**: one-page walkthrough of a normal session and who decides what.
-- **[Worked Example](docs/WORKED_EXAMPLE.md)**: a runnable failure, handoff, recovery, and restart lesson.
+See the [setup guide](docs/GETTING_STARTED_5_MIN.md) for both paths, [follow a typical session](docs/WORKFLOW_FOR_BEGINNERS.md) or [try a failure and recovery](docs/WORKED_EXAMPLE.md).
 
 ## The four plain files
 
@@ -68,51 +62,45 @@ The first gate run is expected to fail (`OUTCOME NOT VALIDATED`) until placehold
 | `AGENTS.md` | One template-managed contract block plus your project's own local rules and dated owner directives |
 | `evidence/<slice-id>/summary.md` | Commands run, environment, exit codes, artifacts, owner decision, and unresolved limitations |
 
-Two small dependency-free scripts ship alongside those files: `scripts/projectstate_verify.py` executes the recorded primary journey and writes the observed result, and `scripts/projectstate_gate.py` validates contract and evidence consistency without executing arbitrary repository text. Product code never imports or depends on ProjectState files at runtime.
+The template includes two scripts. `scripts/projectstate_verify.py` executes the recorded primary journey and writes the observed result, and `scripts/projectstate_gate.py` validates contract and evidence consistency without executing arbitrary repository text. Product code never imports or depends on ProjectState files at runtime.
 
-Passing unit tests, clean Git status, or complete metadata never turn a failed, blocked, or unrun primary journey green. Once a slice is validated, the project owner records acceptance, rejection, or waiver explicitly via `scripts/projectstate_decide.py`.
+Passing unit tests, clean Git status, or complete metadata never turn a failed, blocked, or unrun primary journey green. Once a slice is validated, the project owner records acceptance, rejection, or waiver explicitly with `scripts/projectstate_decide.py` from the template checkout.
 
 ## Host hooks and measured results
 
-Rules written in `AGENTS.md` alone do not stop coding agents from losing constraints spoken only in chat. Installing the optional host hooks (for Claude Code and OpenCode) lets the host itself log owner prompts locally to `.projectstate/owner-log.md` (git-ignored), inject a concise start-of-session brief (repeated after compaction), and prompt once at session end to copy standing constraints into `PROJECT.md` and fix any invalid state records:
+Rules written in `AGENTS.md` alone do not stop coding agents from losing constraints spoken only in chat. Installing the optional host hooks (for Claude Code and OpenCode) lets the host itself log owner prompts locally to `.projectstate/owner-log.md` (git-ignored), inject a concise start-of-session brief (repeated after compaction), and prompt once at session end to copy standing constraints into `PROJECT.md` and fix any invalid state records. Run this from the template checkout.
 
 ```bash
 python3 scripts/projectstate_hooks.py install --root ../your-project --host all   # add --dry-run to preview
 ```
 
-Measured across repeated multi-session coding runs where the owner gave formatting and overwrite rules only in chat, followed by 30 unrelated prompts before a fresh session had to build a small CLI graded against 8 hidden acceptance checks ([`evidence/handoff-eval-001/summary.md`](evidence/handoff-eval-001/summary.md) and [`evidence/proof-by-run-001/summary.md`](evidence/proof-by-run-001/summary.md)):
+Could an agent remember two rules about formatting and overwriting files if they appeared only in chat? After 30 intervening prompts, a fresh session had to build a small command-line tool that followed both rules. The [first comparison](evidence/handoff-eval-001/summary.md) and [follow-up](evidence/proof-by-run-001/summary.md) record the runs.
 
 | Setup | Chat-only constraints kept | Constraints filed to repo | Notes |
 | --- | --- | --- | --- |
 | Plain repo (no ProjectState files, no hooks) | 0/3 (Haiku & Sonnet) | 0/3 | Sonnet reported done while a hidden check still failed (3/3) |
 | ProjectState core files only (no hooks) | 0/3 (Haiku & Sonnet) | 0/3 | Stopped false "done" claims on Sonnet (0/3), not on Haiku (3/3) |
 | Earlier host hooks (with or without core files) | 3/3 (Haiku & Sonnet) | 3/3 | One experimental shortened-contract prompt variant scored 2/3 due to a wording bug |
-| Current v6.5.0 core + tool-recorded journey + current host hooks | 6/6 (Haiku & Sonnet) | 6/6 | All 8 hidden acceptance checks passed in every run; every session recorded its journey via the script |
+| v6.5.0 before and after review fixes | 6/6 (Haiku & Sonnet) | 6/6 | All 8 hidden acceptance checks passed in every run. Every session recorded its journey via the script |
 
-Limits: measured on one task in headless Claude Code (`n=3` runs per setup in the initial hook comparison, `n=6` runs per model in the v6.5.0 run) on Haiku and Sonnet only. Full tables and cost figures are in the evidence summaries.
+These results cover one task in Claude Code on Haiku and Sonnet. The initial comparison used three runs per setup and model. The v6.5.0 check used six per model. The evidence summaries give the full results and costs.
 
-## Live empirical benchmark (316 trials across 11 models)
+## Why the instructions got shorter
 
-ProjectState's compact contract design was tested in the open [stateport-scaffolding-bench](https://github.com/lennertvhoy/stateport-scaffolding-bench) benchmark: **316 live GUI trials across 11 models** (7 cloud models on interactive sessions and 4 local quantized 7B checkpoints on single-prompt repair loops, analyzed separately), executed inside [StatePort](https://lennertvhoy.github.io/StatePort-Site/) (an early-alpha local runtime that sandboxes coding agents and stages diffs for review) and graded against independent hidden tests outside the agent workspace.
+The shared part of `AGENTS.md` went from 112 lines to 19 in 6.5.2. The gate still checks the same evidence. The [contract reference](docs/CONTRACT_REFERENCE.md) explains the rules for maintainers.
 
-- **Prose vs. capability crossover (`C2`):** Heavy v5 process prose (`H2_v5`) degraded non-frontier cloud models relative to frontier models by `-2.29 pp` (`95% CI [-3.60, -0.56]`, Holm-adjusted `p_Holm = 0.0344`, `n = 20`). Moving to compact executable gates (`H3_v65`) eliminated that crossover (`+0.0 pp`).
-- **Visible smoke tests miss hidden defects (`E4`):** Across valid cloud runs, `26.1%` (`36/138`) passed all visible smoke tests while failing hidden acceptance checks (`4.8%` on ProjectState tasks, `91.2%` on StudyState tasks).
-- **Round 1 A/B contract promotion (`PROMOTE`, holdout-verified):** Trimming `AGENTS.md` prose by `~86%` (`6,512 B` / `132` lines down to `882 B` / `28` lines in the benchmark treatment; `core/AGENTS.managed.md` here trimmed from `5,970 B` / `112` lines to `1,133 B` / `19` lines) while keeping both executable verifiers (`scripts/projectstate_verify.py` and `scripts/projectstate_gate.py`) intact preserved `100%` hidden correctness (`0%` green lies) and lowered composite human-value loss `L(T)` from `0.0444` to `0.0254` (`ΔL = -0.0190` combined; `ΔL = -0.0342` holdout). Detailed human guidance moved to [docs/CONTRACT_REFERENCE.md](docs/CONTRACT_REFERENCE.md) outside the mandatory agent read order.
+The [benchmark paper](https://lennertvhoy.github.io/StatePort-Site/papers/stateport-empirical-benchmark-v1.0.html) reports 316 trials across 11 model configurations. **The compact ProjectState experiment used 12 runs**, all on Gemini 4 Neon High. Three task pairs informed the choice and one pair tested it on a task held back until the end. Both versions passed all hidden checks. The [combined penalty](https://github.com/lennertvhoy/stateport-scaffolding-bench/blob/main/docs/TEMPLATE_VALUE_OPTIMIZATION.md) fell from 0.0444 to 0.0254, partly because the scoring formula rewards shorter instructions. The experiment used a prototype. It cannot tell us how well the released files support a team over several weeks.
 
-Limits: the benchmark grades bounded single-session Python tasks and does not measure multi-week team handoffs.
+In a separate set of cloud runs, code passed the visible tests but failed hidden checks in 5 of 104 ProjectState runs and 31 of 34 [StudyState](https://github.com/lennertvhoy/StudyState_Template) runs on study software. That’s why the command you choose matters. A successful run only proves what the command tested.
 
 ## Further reading
 
-- **[StatePort Empirical Benchmark v1.0 (Paper)](https://lennertvhoy.github.io/StatePort-Site/papers/stateport-empirical-benchmark-v1.0.html)**: full statistical methodology, model breakdown, and Round 1 A/B results.
-- **[Harness Benchmark Essay [NL]](https://lennertvhoy.github.io/harness-benchmark/)**: Dutch empirical essay covering the 316 trials and 10 tested developer assumptions.
-- **[stateport-scaffolding-bench](https://github.com/lennertvhoy/stateport-scaffolding-bench)**: raw JSONL telemetry, task fixtures, hidden graders, and reproduction scripts.
-- **[StatePort (early alpha)](https://lennertvhoy.github.io/StatePort-Site/)**: local-first sandboxed runtime and diff-review workbench used to run the benchmark.
-- **[ProjectState v6 in Lenny Guides](https://lennertvhoy.github.io/Lenny_Guides/workflows/projectstate/)**: hook evaluations and why external journey receipts beat self-reported status.
-- **[Contract Reference](docs/CONTRACT_REFERENCE.md)**: full human reference for owner decisions, hand-recorded journeys, outcome precedence, simplification, and risk stop-lines.
-- **[Maintainer Guide](docs/MAINTAINER_GUIDE.md)**: gate exit codes, owner decision recording, two-strike simplification, risk stop-lines, `hardened` profile, fleet doctor, external journey receipts, updates, optional workflows, and template release steps.
-- **[Upgrading Guide](docs/UPGRADING.md)**: mechanical updates for v6 projects and migration notes from v5 (`v5-final` tag).
-- **Community**: contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+- [Read the Dutch account of the experiments](https://lennertvhoy.github.io/harness-benchmark/) [NL].
+- [Explore the coding tasks and hidden tests](https://github.com/lennertvhoy/stateport-scaffolding-bench) or see how [StatePort](https://lennertvhoy.github.io/StatePort-Site/) isolates agent runs and lets you review edits.
+- [Walk through a ProjectState workflow](https://lennertvhoy.github.io/Lenny_Guides/workflows/projectstate/) and see how to verify a run independently.
+
+For maintenance, see the [maintainer guide](docs/MAINTAINER_GUIDE.md), [upgrade instructions](docs/UPGRADING.md), [contribution guide](CONTRIBUTING.md), [security policy](SECURITY.md) and [code of conduct](CODE_OF_CONDUCT.md).
 
 ## License
 
-**Source-available (teaching rights reserved; not OSI open source).** ProjectState Template is released under the [ProjectState Free Use License - Teaching Rights Reserved](LICENSE). It is free of charge for personal and commercial use, and permits use, copying, modification, redistribution, sublicensing, and sale provided the copyright and license notices remain intact. Teaching, training, coaching, courses, workshops, and tutorials built on the software or the ProjectState workflow require prior written permission from the copyright holder. See [LICENSE_FAQ.md](LICENSE_FAQ.md) for a plain-language summary; [LICENSE](LICENSE) is authoritative.
+**Source available with teaching rights reserved.** ProjectState Template is released under the [ProjectState Free Use License - Teaching Rights Reserved](LICENSE). It is free of charge for personal and commercial use, and permits use, copying, modification, redistribution, sublicensing, and sale provided the copyright and license notices remain intact. Teaching, training, coaching, courses, workshops, and tutorials built on the software or the ProjectState workflow require prior written permission from the copyright holder. See [LICENSE_FAQ.md](LICENSE_FAQ.md) for a plain-language summary. [LICENSE](LICENSE) is authoritative.

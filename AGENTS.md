@@ -7,7 +7,7 @@ last_updated: 2026-12-26
 project: ProjectState_Template
 ---
 
-<!-- projectstate:managed:start release=6.5.1 -->
+<!-- projectstate:managed:start release=6.5.2 -->
 # ProjectState compact contract
 
 ## Read order

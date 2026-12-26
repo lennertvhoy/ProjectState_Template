@@ -2,37 +2,35 @@
 
 ## 1. Generate or adopt
 
-Clone the template repository first (requires Python 3.11+ and Git):
+Use Git and Python 3.11 through 3.14. In Bash, clone the template and choose a project directory next to it.
 
 ```bash
 git clone https://github.com/lennertvhoy/ProjectState_Template.git
 cd ProjectState_Template
+project="$(dirname "$PWD")/your-project"
 ```
 
-New project:
+For a new project, run this command.
 
 ```bash
-python3 scripts/init_template.py new --name "Your Project" --target /path/to/your-project
+python3 scripts/init_template.py new --name "Your Project" --target "$project"
 ```
 
-Existing project:
+If you already have a project in that directory, use these commands instead.
 
 ```bash
-python3 scripts/init_template.py adopt --name "Your Project" --target /path/to/your-project --dry-run
-python3 scripts/init_template.py adopt --name "Your Project" --target /path/to/your-project
+python3 scripts/init_template.py adopt --name "Your Project" --target "$project" --dry-run
+python3 scripts/init_template.py adopt --name "Your Project" --target "$project"
 ```
 
 The default profile is `core`. Adoption preserves the existing product README.
-`--target` must not contain `..`; the generator refuses such a path.
+The generator rejects any `--target` path containing a `..` component.
 
 ## 2. Confirm the project contract
 
-Switch into your generated or adopted project directory (`cd /path/to/your-project`) and open `PROJECT.md`. Replace the honest placeholders with:
-
-- the primary user;
-- one observable outcome;
-- current scope and non-goals;
-- durable product constraints.
+Run `cd "$project"` and open `PROJECT.md`. Replace the placeholders with the
+primary user, one observable outcome, the scope, any exclusions and the
+constraints that apply throughout the project.
 
 The human owns these choices. An agent can draft them, but cannot approve them.
 
@@ -41,10 +39,8 @@ The human owns these choices. An agent can draft them, but cannot approve them.
 Open `STATE.yaml`. Keep one current slice. Its primary journey should be the
 smallest representative path that would convince the user the slice works.
 
-For example:
-
-> Clean checkout → documented start command → browser opens → user completes one
-> real operation → result survives restart.
+For a notes app, start from a clean checkout, launch the app, save a note,
+restart and check that the note is still there.
 
 If users install a package, start from that package in the intended clean
 environment. Record its identity and setup in the evidence summary. A source
@@ -55,10 +51,9 @@ packaging or architecture assumption is cheap to change.
 
 ## 4. Record bounded evidence
 
-Put the exact command and environment in `STATE.yaml`, then run the journey tool from inside your project directory so it executes the command and records what happened:
+Review the command and environment in `STATE.yaml`. Run the journey tool from the project directory to record what happens.
 
 ```bash
-cd /path/to/your-project
 python3 scripts/projectstate_verify.py --run
 ```
 
@@ -77,12 +72,11 @@ python3 scripts/projectstate_gate.py
 A new scaffold initially returns `OUTCOME NOT VALIDATED`. That is correct until
 the real journey passes. Passing tests cannot overrule it.
 
-A successful gate prints `RECORDED OUTCOME VALIDATED`. It checks the records;
-it does not run the journey or authenticate the human's acceptance.
+A successful gate prints `RECORDED OUTCOME VALIDATED`. The gate reads the
+records. It cannot run the journey or authenticate the owner’s acceptance.
 
-If the same delivery boundary fails twice, fill the simplification review in
-`STATE.yaml`: reconsider the assumption, remove a moving part, and name the
-smallest rerun.
+If the same step fails twice, record a simplification review in `STATE.yaml`.
+Reconsider the assumption, remove a moving part and name the smallest rerun.
 
 Select `--profile hardened` only when a real security, compliance, or delivery
 obligation justifies the overlay.

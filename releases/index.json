@@ -1,7 +1,7 @@
 {
   "format": "projectstate-release-index/1",
   "state_schema": "projectstate-template-v6",
-  "latest": "6.5.1",
+  "latest": "6.5.2",
   "releases": [
     {
       "release": "6.0.0",
@@ -80,16 +80,29 @@
     },
     {
       "release": "6.5.1",
-      "date": null,
+      "date": "2026-12-13",
       "tag": "v6.5.1",
-      "status": "draft",
-      "gate_sha256": null,
-      "contract_sha256": null,
+      "status": "released",
+      "gate_sha256": "9e876cbfff076486b89d0f8d19c93fa4b5da1900343d8c37dc4d8e1005c49015",
+      "contract_sha256": "51619a9d6985b3dd12c619a54f18c60d491b0f39a846aab23be28d73bdd04d3a",
       "instance_action": "mechanical",
-      "summary": "Compresses core/AGENTS.managed.md to the A/B Round 1 winning compact structure (Read order, Executable verifiers, Fail-closed boundaries) and moves long-form maintainer rules to docs/CONTRACT_REFERENCE.md; clarifies owner-decision and hand-recorded slice rules; opt-in host hooks ignore a scheduler's charter; gate adds non-blocking verified_at_commit warnings alongside fleet worktree checks and the hygiene scanner.",
-      "hooks_sha256": null,
-      "opencode_plugin_sha256": null,
-      "verify_sha256": null
+      "summary": "Records owner decisions in the evidence and current state. Requested work can continue while a decision stays open. Optional host hooks ignore scheduler instructions.",
+      "hooks_sha256": "0bd97c3e12046849e72c961b10417757062369957d60a00e4f6144f32b00a74f",
+      "opencode_plugin_sha256": "27ea94ab3e1b788afad9f6ca840b3fc54a5bb788b7aa109596176c4b203df10f",
+      "verify_sha256": "03c2d742b8e5900cfb05a772332e9e0911aef2d73793ff8fa386defe7c2d6455"
+    },
+    {
+      "release": "6.5.2",
+      "date": "2026-12-26",
+      "tag": "v6.5.2",
+      "status": "released",
+      "gate_sha256": "2b4c8a2a29e738865fe335ec1af07bc172dec0e4ab028e20368adba8cfe36b93",
+      "contract_sha256": "719819d681d59495275938422ff0203b99d6eee2237bdb204f44e1530d46e25a",
+      "instance_action": "mechanical",
+      "summary": "Shortens the managed instructions to 19 lines. Only the release number changes in the gate. The journey recorder stays the same.",
+      "hooks_sha256": "0bd97c3e12046849e72c961b10417757062369957d60a00e4f6144f32b00a74f",
+      "opencode_plugin_sha256": "27ea94ab3e1b788afad9f6ca840b3fc54a5bb788b7aa109596176c4b203df10f",
+      "verify_sha256": "03c2d742b8e5900cfb05a772332e9e0911aef2d73793ff8fa386defe7c2d6455"
     }
   ]
 }

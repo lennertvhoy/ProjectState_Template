@@ -11,23 +11,26 @@ All notable ProjectState template changes are tracked here.
 > `PROJECTSTATE_ASSETS.json` left main with the legacy split (see 6.4.0) and
 > are at tag `v5-final`.
 
-## 6.5.1 - 2026-12-26
+## 6.5.2 - 2026-12-26
 
-Instance action: mechanical. `projectstate_update.py` writes the gate (its release line) and the managed block; the
-`STATE.yaml` schema, the journey tool and the gate's exit codes are unchanged.
+Instance action: mechanical. Follow the [upgrade guide](docs/UPGRADING.md)
+to replace the instructions and update the release number in the gate.
 
-- **Compact managed contract promoted from live Round 1 A/B benchmark** (`core/AGENTS.managed.md`, `AGENTS.md`,
-  `docs/CONTRACT_REFERENCE.md`). Compressed `core/AGENTS.managed.md` from `112` lines (`5,970` bytes) to `19` lines
-  (`1,133` bytes, `-81.0%`) into the three-section structure (`Read order`, `Executable verifiers`, `Fail-closed
-  boundaries`) promoted by the holdout-verified Round 1 A/B experiment in `stateport-scaffolding-bench`
-  (`H3_v65__strip_prose_keep_verifiers`: `100%` hidden correctness, `ΔL = -0.0190` combined, `-0.0342` holdout). Moved
-  the detailed human maintainer guidance into `docs/CONTRACT_REFERENCE.md` outside the mandatory agent read order while
-  keeping both executable verifiers (`scripts/projectstate_verify.py` and `scripts/projectstate_gate.py`) and all
-  required contract markers intact.
-- **Empirical benchmark documentation** (`README.md`). Added the locked 316-trial / 11-model benchmark findings (`C2`
-  crossover `p_Holm = 0.0344`, Round 1 A/B promotion) and links to the English technical paper, Dutch empirical essay,
-  open benchmark repository, and active StatePort early-alpha site.
-- **An owner decision recorded by hand is one the gate accepts** (managed block / `docs/CONTRACT_REFERENCE.md`). The contract told agents to
+- The shared part of `AGENTS.md` now takes 19 lines instead of 112. It tells
+  agents what to read, which checks to run and when to stop. The
+  [contract reference](docs/CONTRACT_REFERENCE.md) explains the rules in detail.
+- The [benchmark summary](README.md#why-the-instructions-got-shorter) separates
+  the small comparison of instruction sets from the broader coding trials.
+- The [release index](releases/index.json) now records all five checksums from
+  the original `v6.5.1` tag. An earlier draft on the main branch reused that
+  number for the shorter instructions. The tag still points to the original files.
+
+## 6.5.1 - 2026-12-13
+
+Instance action: mechanical. The updater replaces the gate and managed block.
+The `STATE.yaml` schema, journey recorder and gate exit codes stay the same.
+
+- **An owner decision recorded by hand is one the gate accepts** (managed block). The contract told agents to
   record the decision in the slice summary only; the gate also requires `validation.human_acceptance` and, for an
   acceptance, `current_slice.status`. The block now names both and says to run the gate afterwards.
 - **Hand-recorded slices stay open without blocking new work** (managed block). A slice whose journey was recorded by
